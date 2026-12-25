@@ -3,7 +3,7 @@ import {
 	CMD_MOON,
 	CMD_SAVI,
 	DEFAULT_FREQS,
-	NUM_BANDS,
+	getDeviceMaxBands,
 	REPORT_ID_DEFAULT,
 	REPORT_ID_FIIO,
 	VID_COMTRUE,
@@ -515,8 +515,9 @@ export async function readDeviceParams(device: HIDDevice) {
 		await sendPacketSavitech(device, [CMD_SAVI.READ, 22, 1, 1]); // channel 1
 		await delay(30);
 
-		// Request all 10 bands
-		for (let i = 0; i < NUM_BANDS; i++) {
+		// Request all supported bands (e.g., 8 on ddHiFi M198C, 10 on Aura/Aura Pro)
+		const maxBands = getDeviceMaxBands(device);
+		for (let i = 0; i < maxBands; i++) {
 			await sendPacketSavitech(device, [
 				CMD_SAVI.READ,
 				CMD_SAVI.PEQ,
@@ -730,7 +731,8 @@ export function setupListener(device: HIDDevice) {
 			updateBalanceState(channel, att);
 		} else if (cmd === CMD_SAVI.PEQ && data.byteLength >= 34) {
 			const decoded = decodeSavitechBandReport(data);
-			if (decoded && decoded.index < NUM_BANDS) {
+			const maxBands = Math.min(eqState.length, getDeviceMaxBands(device));
+			if (decoded && decoded.index < maxBands) {
 				const idx = decoded.index;
 				// Update State with defaults if data is corrupted
 				eqState[idx].freq = decoded.isInvalid ? DEFAULT_FREQS[idx] : decoded.freq;
@@ -806,8 +808,10 @@ export async function syncToDevice() {
 			// 1. Write Global Preamp Gain (skip band sync since we write them below)
 			await setDeviceGlobalGain(getGlobalGainState(), true);
 
-			// 2. Write all bands
+			// 2. Write all supported bands (skip out-of-range bands to prevent firmware overflow)
+			const maxBands = getDeviceMaxBands(device);
 			for (const band of eqState) {
+				if (band.index >= maxBands) continue;
 				await writeBand(device, band, protocol);
 				await delay(30);
 			}
@@ -987,6 +991,7 @@ export async function writeBand(
  * Write band for Savitech devices
  */
 async function writeBandSavitech(device: HIDDevice, band: Band, gain: number) {
+	if (band.index >= getDeviceMaxBands(device)) return;
 	const packet = encodeSavitechBandPacket(
 		{ index: band.index, type: band.type, freq: band.freq, q: band.q, gain },
 		getGlobalGainState(),

@@ -16,7 +16,18 @@ export const VID_FIIO = 0x2972;               // FiiO (JA11, KA17, etc.)
 export const VID_AUDIOCULAR = 0x3302;         // TTGK Technology / Audiocular Aura
 export const VID_JKALLY_KTMICRO = 0x31b2;     // JKALLY (KT02H20 HIFI Audio)
 export const PID_TRN_BLACK_PEARL = 0x43e8;    // TRN Black Pearl PID
+export const PID_DDHIFI_M198C = 0x4357;       // ddHiFi M198C (8-band Savitech CB5100)
 export const PID_AUDIOCULAR_AURA_PRO = 0x4317; // Kart / Audiocular Aura Pro (CS43198 + SGM8262)
+
+/**
+ * Return the maximum hardware PEQ band count for a connected device.
+ */
+export function getDeviceMaxBands(device: { vendorId: number; productId: number } | null | undefined): number {
+	if (device && device.vendorId === VID_AUDIOCULAR && device.productId === PID_DDHIFI_M198C) {
+		return 8;
+	}
+	return NUM_BANDS;
+}
 
 // --- WALKPLAY (SAVITECH) COMMANDS ---
 export const CMD_SAVI = {
@@ -96,6 +107,14 @@ export const KNOWN_DACS: IdentifiedDac[] = [
 		chipset: "Savitech CB5100 + CS43131",
 		protocol: "SAVITECH",
 		description: "Portable USB DAC featuring dual CS43131 and Savitech CB5100 PEQ.",
+	},
+	{
+		vid: VID_AUDIOCULAR,
+		pid: PID_DDHIFI_M198C,
+		name: "ddHiFi M198C (DSP Cable - Memory)",
+		chipset: "Savitech CB5100 + CS43131",
+		protocol: "SAVITECH",
+		description: "Portable USB-C DSP cable featuring 8-band Savitech CB5100 hardware PEQ.",
 	},
 	{
 		vid: VID_AUDIOCULAR,

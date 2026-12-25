@@ -2,6 +2,7 @@ import { trackEvent } from "./analytics.ts";
 import {
 	DEFAULT_FREQS,
 	DEFAULT_LABELS,
+	getDeviceMaxBands,
 	VID_COMTRUE,
 	VID_FIIO,
 	VID_SAVITECH,
@@ -1199,6 +1200,25 @@ export function adjustBandsForDevice(dev: HIDDevice | null) {
 			stripsContainer.style.setProperty("--bands-count", "9");
 			stripsContainer.style.setProperty("--bands-count-tablet", "9");
 			stripsContainer.style.setProperty("--bands-count-mobile", "3");
+		}
+	} else if (getDeviceMaxBands(dev) === 8) {
+		if (eqState.length !== 8) {
+			eqState = [
+				{ index: 0, freq: 50, gain: 0, q: 0.75, type: "PK", enabled: true },
+				{ index: 1, freq: 125, gain: 0, q: 0.75, type: "PK", enabled: true },
+				{ index: 2, freq: 250, gain: 0, q: 0.75, type: "PK", enabled: true },
+				{ index: 3, freq: 500, gain: 0, q: 0.75, type: "PK", enabled: true },
+				{ index: 4, freq: 1000, gain: 0, q: 0.75, type: "PK", enabled: true },
+				{ index: 5, freq: 2000, gain: 0, q: 0.75, type: "PK", enabled: true },
+				{ index: 6, freq: 4000, gain: 0, q: 0.75, type: "PK", enabled: true },
+				{ index: 7, freq: 8000, gain: 0, q: 0.75, type: "PK", enabled: true },
+			] as EQ;
+		}
+		if (stripsContainer) {
+			stripsContainer.innerHTML = "";
+			stripsContainer.style.setProperty("--bands-count", "8");
+			stripsContainer.style.setProperty("--bands-count-tablet", "8");
+			stripsContainer.style.setProperty("--bands-count-mobile", "4");
 		}
 	} else {
 		if (eqState.length !== 10) {

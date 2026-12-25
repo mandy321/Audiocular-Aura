@@ -59,7 +59,7 @@ AuraPEQ features a multi-protocol hardware communication layer that automaticall
 
 | Protocol | Preamp Precision | Officially Supported DAC Models |
 | :--- | :--- | :--- |
-| **Savitech (Walkplay)** | 1.0 dB steps | Audiocular Aura Pro (CS43198 + SGM8262), Audiocular Aura (CS43131), JCally JM20/JM20 Pro, TRN Black Pearl |
+| **Savitech (Walkplay)** | 1.0 dB steps | Audiocular Aura Pro (CS43198 + SGM8262), Audiocular Aura (CS43131), ddHiFi M198C (8-band), JCally JM20/JM20 Pro, TRN Black Pearl |
 | **Moondrop / Comtrue** | 0.1 dB steps | Moondrop Dawn Pro/Dawn Pro 2, May, Tanchjim Space Lite |
 | **Conexant (Freeman)** | 0.1 dB steps | Moondrop FreeDSP (9-band configuration) |
 | **FiiO** | 0.1 dB steps | FiiO BTR17, KA17, KA15, KB1, etc. |

@@ -17,6 +17,14 @@
   },
   {
     "vid": 13058,
+    "pid": 17239,
+    "name": "ddHiFi M198C (DSP Cable - Memory)",
+    "chipset": "Savitech CB5100 + CS43131",
+    "protocol": "SAVITECH",
+    "description": "Portable USB-C DSP cable featuring 8-band Savitech CB5100 hardware PEQ."
+  },
+  {
+    "vid": 13058,
     "name": "Audiocular Aura",
     "chipset": "Savitech CB5100 + CS43131",
     "protocol": "SAVITECH",
