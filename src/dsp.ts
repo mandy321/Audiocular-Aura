@@ -198,6 +198,18 @@ async function setMasterGainJa11(device: HIDDevice, gain: number) {
  * UNIVERSAL GLOBAL GAIN SETTER
  * Updates state and transmits over the wire
  */
+// Serialize multi-packet Savitech writes so concurrent sync/gain calls cannot interleave on the HID bus
+let savitechWriteQueue: Promise<void> = Promise.resolve();
+
+function runSavitechExclusive<T>(fn: () => Promise<T>): Promise<T> {
+	const next = savitechWriteQueue.then(fn, fn);
+	savitechWriteQueue = next.then(
+		() => undefined,
+		() => undefined,
+	);
+	return next;
+}
+
 export async function setDeviceGlobalGain(gain: number, skipBandSync = false) {
 	setGlobalGain(gain);
 	const device = getDevice();
@@ -231,27 +243,35 @@ export async function setDeviceGlobalGain(gain: number, skipBandSync = false) {
 	} else {
 		// Savitech Default
 		const gVal = appliedGain < 0 ? 256 + Math.round(appliedGain) : Math.round(appliedGain);
-		await sendPacketSavitech(device, [
-			CMD_SAVI.WRITE,
-			CMD_SAVI.GAIN,
-			0x02,
-			0x00,
-			gVal,
-		]);
+		const sendGainAndBands = async () => {
+			await sendPacketSavitech(device, [
+				CMD_SAVI.WRITE,
+				CMD_SAVI.GAIN,
+				0x02,
+				0x00,
+				gVal,
+			]);
 
-		if (!skipBandSync) {
-			await delay(20);
-			// Re-sync all bands so that byte 34 in all PEQ blocks is updated
-			const eqState = getEqState();
-			if (eqState) {
-				for (const band of eqState) {
-					await writeBand(device, band, "SAVITECH");
-					await delay(20);
+			if (!skipBandSync) {
+				await delay(20);
+				// Re-sync all bands so that byte 34 in all PEQ blocks is updated
+				const eqState = getEqState();
+				if (eqState) {
+					for (const band of eqState) {
+						await writeBand(device, band, "SAVITECH");
+						await delay(20);
+					}
 				}
+				// Send final commit packet
+				await sendPacketSavitech(device, [1, 10, 4, 0, 0, 255, 255]);
+				await refreshToFlash(device);
 			}
-			// Send final commit packet
-			await sendPacketSavitech(device, [1, 10, 4, 0, 0, 255, 255]);
-			await refreshToFlash(device);
+		};
+
+		if (skipBandSync) {
+			await sendGainAndBands();
+		} else {
+			await runSavitechExclusive(sendGainAndBands);
 		}
 	}
 }
@@ -802,23 +822,32 @@ export async function syncToDevice() {
 			return;
 		}
 
-		// 1. Write Global Preamp Gain (skip band sync since we write them below)
-		await setDeviceGlobalGain(getGlobalGainState(), true);
+		// 1-3. Run Savitech preamp + bands + commit exclusively so writes never interleave
+		const runSync = async () => {
+			// 1. Write Global Preamp Gain (skip band sync since we write them below)
+			await setDeviceGlobalGain(getGlobalGainState(), true);
 
-		// 2. Write all bands
-		for (const band of eqState) {
-			await writeBand(device, band, protocol);
-			await delay(30);
-		}
+			// 2. Write all bands
+			for (const band of eqState) {
+				await writeBand(device, band, protocol);
+				await delay(30);
+			}
 
-		// 3. Commit / Temp Save
+			// 3. Commit / Temp Save
+			if (protocol === "SAVITECH") {
+				await sendPacketSavitech(device, [1, 10, 4, 0, 0, 255, 255]);
+				await refreshToFlash(device);
+			} else if (protocol === "FIIO_JA11") {
+				const packet = new Uint8Array([0xaa, 0x0a, 0, 0, 24, 1, 1, 0, 0xee]);
+				logTx(2, packet);
+				await device.sendReport(2, packet);
+			}
+		};
+
 		if (protocol === "SAVITECH") {
-			await sendPacketSavitech(device, [1, 10, 4, 0, 0, 255, 255]);
-			await refreshToFlash(device);
-		} else if (protocol === "FIIO_JA11") {
-			const packet = new Uint8Array([0xaa, 0x0a, 0, 0, 24, 1, 1, 0, 0xee]);
-			logTx(2, packet);
-			await device.sendReport(2, packet);
+			await runSavitechExclusive(runSync);
+		} else {
+			await runSync();
 		}
 
 		log("Sync Complete.");
