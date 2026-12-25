@@ -541,6 +541,17 @@ function drawTooltip(c: CanvasRenderingContext2D, width: number, height: number)
 }
 
 /**
+ * Set the graph vertical gain scale (±6, ±12, or ±24 dB) and redraw.
+ */
+export function setGainRange(range: number) {
+	if (range === 6 || range === 12 || range === 24) {
+		CONFIG.gainRange = range;
+		CONFIG.minGain = -range;
+		draw();
+	}
+}
+
+/**
  * Redraw the entire canvas
  */
 export function draw() {

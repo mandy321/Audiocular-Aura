@@ -16,11 +16,12 @@ export function refreshStripUI(eqState: EQ, i: number) {
 	const typeSelect = document.getElementById(`sel-type-${i}`) as HTMLSelectElement;
 	const checkInput = document.getElementById(`check-enabled-${i}`) as HTMLInputElement;
 
-	if (gainInput) gainInput.value = band.gain.toString();
-	if (rangeInput) rangeInput.value = band.gain.toString();
-	if (freqInput) freqInput.value = band.freq.toString();
-	if (qInput) qInput.value = band.q.toString();
-	if (typeSelect) typeSelect.value = band.type;
+	const activeEl = document.activeElement;
+	if (gainInput && activeEl !== gainInput) gainInput.value = band.gain.toString();
+	if (rangeInput && activeEl !== rangeInput) rangeInput.value = band.gain.toString();
+	if (freqInput && activeEl !== freqInput) freqInput.value = band.freq.toString();
+	if (qInput && activeEl !== qInput) qInput.value = band.q.toString();
+	if (typeSelect && activeEl !== typeSelect) typeSelect.value = band.type;
 	if (checkInput) checkInput.checked = band.enabled;
 
 	// Toggle visual bypassed class state

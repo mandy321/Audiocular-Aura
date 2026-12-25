@@ -6,11 +6,13 @@
 	"scripts": {
 		"dev": "vite",
 		"build": "tsc && vite build",
-		"preview": "vite preview"
+		"preview": "vite preview",
+		"test": "vitest run"
 	},
 	"devDependencies": {
 		"@types/w3c-web-hid": "^1.0.6",
 		"typescript": "~5.4.5",
-		"vite": "^4.5.3"
+		"vite": "^4.5.3",
+		"vitest": "^1.6.1"
 	}
 }

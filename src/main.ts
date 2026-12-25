@@ -1,5 +1,7 @@
 import "./style.css";
 import "./apple-theme.css";
+import { setGainRange } from "./peq.ts";
+import { decodeEqFromHash, encodeEqToHash } from "./shareLink.ts";
 import {
 	flashToFlash,
 	syncToDevice,
@@ -32,6 +34,10 @@ import {
 	toggleBandEnabled,
 	getFocusedBandIndex,
 	getEqState,
+	setEqState,
+	getGlobalGainState,
+	setGlobalGainState,
+	getAutoPreampEnabled,
 	renderUI,
 } from "./fn.ts";
 import { setGlobalGain, log, createRatingElement, createNotesElement } from "./helpers.ts";
@@ -1341,3 +1347,100 @@ window.addEventListener("keydown", (e: KeyboardEvent) => {
 });
 
 
+
+/**
+ * GRAPH dB SCALE TOGGLE (±6 / ±12 / ±24 dB)
+ */
+const graphScaleGroup = document.getElementById("graphScaleGroup");
+graphScaleGroup?.addEventListener("click", (e) => {
+	const btn = (e.target as HTMLElement).closest("button[data-scale]") as HTMLButtonElement | null;
+	if (!btn) return;
+	const scale = Number(btn.dataset.scale);
+	setGainRange(scale);
+	graphScaleGroup.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+	btn.classList.add("active");
+});
+
+/**
+ * SHAREABLE EQ LINK (#eq=...)
+ */
+const btnShareLink = document.getElementById("btnShareLink");
+btnShareLink?.addEventListener("click", async () => {
+	const eqState = getEqState();
+	if (!eqState) return;
+	const hash = encodeEqToHash(eqState, getGlobalGainState());
+	const url = `${window.location.origin}${window.location.pathname}${hash}`;
+	window.history.replaceState(null, "", hash);
+	try {
+		await navigator.clipboard.writeText(url);
+		log("[Share] Copied shareable EQ link to clipboard.");
+		const orig = btnShareLink.textContent;
+		btnShareLink.textContent = "Copied!";
+		setTimeout(() => {
+			btnShareLink.textContent = orig || "Copy Link";
+		}, 1600);
+	} catch {
+		log(`[Share] Link ready in address bar: ${url}`);
+	}
+});
+
+// Load shared EQ preset if present in URL hash on startup
+window.addEventListener("DOMContentLoaded", () => {
+	const shared = decodeEqFromHash(window.location.hash);
+	if (shared) {
+		setEqState(shared.bands);
+		setGlobalGainState(shared.globalGain);
+		renderUI(shared.bands);
+		log("[Share] Loaded EQ preset from URL link.");
+	}
+});
+
+/**
+ * 1-CLICK COPY WEBHID DESCRIPTOR (in Report Unknown Device modal)
+ */
+const btnCopyHidDescriptor = document.getElementById("btnCopyHidDescriptor");
+btnCopyHidDescriptor?.addEventListener("click", async () => {
+	if (!navigator.hid) {
+		log("[System] WebHID is not available in this browser.");
+		return;
+	}
+	try {
+		const active = getDevice();
+		const all = await navigator.hid.getDevices();
+		const filtered = active ? all.filter((d) => d.vendorId === active.vendorId) : all;
+		const payload = filtered.map((d) => ({
+			productName: d.productName,
+			vendorId: `0x${d.vendorId.toString(16)}`,
+			productId: `0x${d.productId.toString(16)}`,
+			collections: d.collections,
+		}));
+		await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+		const orig = btnCopyHidDescriptor.textContent;
+		btnCopyHidDescriptor.textContent = "Copied!";
+		setTimeout(() => {
+			btnCopyHidDescriptor.textContent = orig || "Copy WebHID Descriptor";
+		}, 1600);
+		log("[System] Copied WebHID descriptor JSON to clipboard.");
+	} catch (err) {
+		log(`[System] Failed to copy WebHID descriptor: ${(err as Error).message}`);
+	}
+});
+
+/**
+ * LIVE PREAMP PEAK HEADROOM INDICATOR (when Auto Preamp is off)
+ */
+function updatePeakHeadroomBadge() {
+	const badge = document.getElementById("preampPeakReadout");
+	if (!badge) return;
+	const eqState = getEqState();
+	if (!eqState || getAutoPreampEnabled()) {
+		badge.classList.add("hidden");
+		return;
+	}
+	const maxBandGain = eqState.reduce((acc, b) => (b.enabled && b.gain > acc ? b.gain : acc), 0);
+	const effectivePeak = Math.round((maxBandGain + getGlobalGainState()) * 10) / 10;
+	badge.textContent = `Peak: ${effectivePeak >= 0 ? "+" : ""}${effectivePeak.toFixed(1)} dB`;
+	badge.classList.remove("hidden");
+	badge.classList.toggle("clipping", effectivePeak > 0);
+}
+window.setInterval(updatePeakHeadroomBadge, 500);

@@ -28,6 +28,9 @@ import {
 import { delay, log, refreshStripUI, logTx, logRx, showSyncing, hideSyncing } from "./helpers.ts";
 import type { Band } from "./main.ts";
 import { t } from "./i18n.ts";
+import { buildConexantPacket, CONEXANT_SAMPLE_RATES } from "./protocols/conexant.ts";
+import { matchDacEntry } from "./protocols/detect.ts";
+import { decodeSavitechBandReport, encodeSavitechBandPacket } from "./protocols/savitech.ts";
 
 /**
  * Get the correct HID Report ID for a Moondrop device.
@@ -90,9 +93,7 @@ const REV_TYPE_MAP_JA11: Record<number, string> = { 0: "PK", 1: "LSQ", 2: "HSQ" 
  */
 export function getProtocol(device: HIDDevice) {
 	// 1. Check merged active database: prioritize exact VID + PID match first
-	const match =
-		activeDacs.find((d) => d.vid === device.vendorId && d.pid === device.productId) ||
-		activeDacs.find((d) => d.vid === device.vendorId && d.pid === undefined);
+	const match = matchDacEntry(activeDacs, device.vendorId, device.productId);
 	if (match) return match.protocol;
 
 	// 2. Check stored custom USB override
@@ -728,36 +729,14 @@ export function setupListener(device: HIDDevice) {
 			const att = valByte > 0 ? 256 - valByte : 0;
 			updateBalanceState(channel, att);
 		} else if (cmd === CMD_SAVI.PEQ && data.byteLength >= 34) {
-			const idx = data[4];
-			if (idx < NUM_BANDS) {
-				const view = event.data;
-				const rawFreq = view.getUint16(27, true);
-				const rawQ = view.getUint16(29, true);
-				const rawGain = view.getInt16(31, true);
-				const typeCode = data[33];
-
-				const freq = rawFreq;
-				const q = Math.round((rawQ / 256) * 100) / 100;
-				const gain = Math.round((rawGain / 256) * 10) / 10;
-
-				let typeStr = "PK";
-				if (typeCode === 1) typeStr = "LSQ";
-				else if (typeCode === 3) typeStr = "HSQ";
-
-				// Validate data - 0xFFFF (65535) or 0 indicates uninitialized/corrupted flash memory
-				const isInvalidData =
-					rawFreq === 0xffff ||
-					rawFreq === 0 ||
-					rawFreq > 24000 ||
-					rawQ === 0xffff ||
-					q > 100 ||
-					q <= 0;
-
+			const decoded = decodeSavitechBandReport(data);
+			if (decoded && decoded.index < NUM_BANDS) {
+				const idx = decoded.index;
 				// Update State with defaults if data is corrupted
-				eqState[idx].freq = isInvalidData ? DEFAULT_FREQS[idx] : freq;
-				eqState[idx].q = isInvalidData ? 0.75 : q;
-				eqState[idx].gain = isInvalidData ? 0 : gain;
-				eqState[idx].type = typeStr;
+				eqState[idx].freq = decoded.isInvalid ? DEFAULT_FREQS[idx] : decoded.freq;
+				eqState[idx].q = decoded.isInvalid ? 0.75 : decoded.q;
+				eqState[idx].gain = decoded.isInvalid ? 0 : decoded.gain;
+				eqState[idx].type = decoded.type;
 				eqState[idx].enabled = true;
 
 				refreshStripUI(eqState, idx);
@@ -972,34 +951,10 @@ export async function writeBand(
  * Write band for Savitech devices
  */
 async function writeBandSavitech(device: HIDDevice, band: Band, gain: number) {
-	const bArr = computeIIRFilter(band.type, band.freq, gain, band.q);
-	const typeMap = { PK: 2, LSQ: 1, HSQ: 3 };
-
-	const freqBytes = toBytes(band.freq, 2);
-	const qBytes = toBytes(Math.round(band.q * 256), 2);
-	const gainBytes = toBytes(Math.round(gain * 256), 2);
-
-	let m = Math.round(getGlobalGainState());
-	if (m > 127) m = 127;
-	if (m < -128) m = -128;
-	if (m < 0) m = 256 + m;
-
-	const packet = [
-		CMD_SAVI.WRITE, // 1
-		CMD_SAVI.PEQ,   // 9
-		0x18,           // 24 (4 + 20)
-		0x00,
-		band.index,
-		0x00,
-		0x00,
-		...bArr,        // 20 bytes
-		...freqBytes,   // 2 bytes
-		...qBytes,      // 2 bytes
-		...gainBytes,   // 2 bytes
-		typeMap[band.type as keyof typeof typeMap] || 2, // type code
-		m,              // global gain
-		0x00,
-	];
+	const packet = encodeSavitechBandPacket(
+		{ index: band.index, type: band.type, freq: band.freq, q: band.q, gain },
+		getGlobalGainState(),
+	);
 	await sendPacketSavitech(device, packet);
 }
 
@@ -1096,14 +1051,6 @@ async function selectPresetMoondrop(device: HIDDevice, index: number) {
  * --- CONEXANT (FREEMAN) PROTOCOL HANDLERS ---
  */
 
-const CONEXANT_SAMPLE_RATES: ReadonlyArray<[number, number]> = [
-	[4, 44100],
-	[5, 48000],
-	[6, 96000],
-	[7, 192000],
-	[8, 384000],
-];
-
 /**
  * Encodes Peaking Biquad filters specifically for Conexant.
  * Conexant expects coefficients scaled by 2^22 (Q22 fixed point) and negative A coefficients.
@@ -1119,42 +1066,6 @@ function encodeBiquadConexantForRate(type: string, freq: number, gain: number, q
 		-coeffs.a1, // Conexant expects -a1
 		-coeffs.a2, // Conexant expects -a2
 	].map((c) => Math.round(c * scale));
-}
-
-/**
- * Packs a Conexant transaction into a little-endian 32-bit packet array.
- */
-function buildConexantPacket(commandId: number, data: number[]): Uint8Array {
-	const packet = new Uint8Array(61);
-	packet[0] = 1; // Report ID = 1
-	packet[1] = 1 & 0xff; // transaction ID low
-	packet[2] = (1 >> 8) & 0xff; // transaction ID high
-
-	const numWords = data.length;
-	const p1_combined = (numWords & 0xff) | ((commandId & 0xfff) << 16);
-	packet[3] = p1_combined & 0xff;
-	packet[4] = (p1_combined >> 8) & 0xff;
-	packet[5] = (p1_combined >> 16) & 0xff;
-	packet[6] = (p1_combined >> 24) & 0xff;
-
-	// Module ID = CafId("CTRL") = 0xB32D2300
-	const moduleId = 0xB32D2300;
-	packet[7] = moduleId & 0xff;
-	packet[8] = (moduleId >> 8) & 0xff;
-	packet[9] = (moduleId >> 16) & 0xff;
-	packet[10] = (moduleId >> 24) & 0xff;
-
-	// Write 32-bit data words
-	for (let i = 0; i < numWords; i++) {
-		const val = data[i];
-		const offset = 11 + i * 4;
-		packet[offset] = val & 0xff;
-		packet[offset + 1] = (val >> 8) & 0xff;
-		packet[offset + 2] = (val >> 16) & 0xff;
-		packet[offset + 3] = (val >> 24) & 0xff;
-	}
-
-	return packet;
 }
 
 /**
@@ -1411,13 +1322,6 @@ async function sendPacketSavitech(device: HIDDevice, bytes: number[]) {
 }
 
 /**
- * Helper to split a number into an array of bytes
- */
-function toBytes(n: number, c: number) {
-	return [...Array(c)].map((_, i) => (n >> (8 * i)) & 0xff);
-}
-
-/**
  * Savitech DSP Math: Q30 fixed-point IIR filter coefficients calculator
  */
 /**
@@ -1492,29 +1396,6 @@ function computeBiquadCoeffs(
 		a1: a1 * inv_a0,
 		a2: a2 * inv_a0,
 	};
-}
-
-/**
- * Savitech DSP Math: Q30 fixed-point IIR filter coefficients calculator
- */
-function computeIIRFilter(type: string, freq: number, gain: number, q: number) {
-	const fs = 96000;
-	const coeffs = computeBiquadCoeffs(type, freq, gain, q, fs);
-	const s = 1073741824; // Scale factor for Q30 representation (2^30)
-	const q30 = (n: number) => Math.round(n * s);
-
-	return [
-		q30(coeffs.b0),
-		q30(coeffs.b1),
-		q30(coeffs.b2),
-		q30(-coeffs.a1), // Savitech expects -a1
-		q30(-coeffs.a2), // Savitech expects -a2
-	].flatMap((v) => [
-		v & 0xff,
-		(v >> 8) & 0xff,
-		(v >> 16) & 0xff,
-		(v >> 24) & 0xff,
-	]);
 }
 
 /**

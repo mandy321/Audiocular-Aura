@@ -1051,6 +1051,31 @@ kbd {
   color: var(--text-secondary);
 }
 
+.preamp-peak-badge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.7rem;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: var(--bg-control);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.preamp-peak-badge.clipping {
+  background: rgba(255, 69, 58, 0.14);
+  color: var(--color-danger);
+  border-color: rgba(255, 69, 58, 0.35);
+}
+
+.graph-scale-group .btn-segment {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  padding: 5px 8px;
+}
+
 /* --- Reduced Motion --- */
 @media (prefers-reduced-motion: reduce) {
 

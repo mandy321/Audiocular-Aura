@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <link rel="manifest" href="./manifest.json?v=4">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.json?v=5">
   <meta name="theme-color" content="#000000">
   
   <!-- SEO Tags -->
@@ -105,6 +107,7 @@
               <div class="preamp-title-col">
                 <span class="preamp-title" data-i18n="preamp_title">Pre-Amp Gain</span>
                 <span id="globalGainDisplay" class="preamp-value">0 dB</span>
+                <span id="preampPeakReadout" class="preamp-peak-badge hidden" title="Estimated peak boost after preamp"></span>
               </div>
               <label class="auto-preamp-toggle-wrapper" style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px; color: rgba(255,255,255,0.7);">
                 <input type="checkbox" id="checkAutoPreamp" style="cursor: pointer;">
@@ -187,6 +190,11 @@
               <button id="btnCompareA" class="btn-segment" data-i18n="compare_a" title="Audition your saved Original EQ">Original</button>
               <button id="btnCompareB" class="btn-segment" data-i18n="compare_b" title="Audition your edited Compare EQ">Compare</button>
             </div>
+            <div class="compare-group graph-scale-group" id="graphScaleGroup" role="group" aria-label="Graph dB Scale">
+              <button class="btn-segment" data-scale="6" title="±6 dB precision scale">±6</button>
+              <button class="btn-segment active" data-scale="12" title="±12 dB standard scale">±12</button>
+              <button class="btn-segment" data-scale="24" title="±24 dB wide scale">±24</button>
+            </div>
             <button id="btnShortcuts" class="btn btn-secondary btn-sm" aria-label="Show Keyboard Shortcuts">
               <span data-i18n="btn_shortcuts">Shortcuts</span>
             </button>
@@ -246,6 +254,7 @@
               <button id="btnImport" class="btn btn-secondary" aria-label="Import EQ Preset file" data-i18n="btn_import_preset">IMPORT PRESET</button>
               <button id="btnExport" class="btn btn-secondary" disabled aria-label="Export EQ Preset as JSON file" data-i18n="btn_export_json">EXPORT JSON</button>
               <button id="btnExportTxt" class="btn btn-secondary" disabled aria-label="Export EQ Preset as AutoEq parametric text file" data-i18n="btn_export_text">EXPORT TEXT</button>
+              <button id="btnShareLink" class="btn btn-secondary" aria-label="Copy shareable EQ link" title="Copy a shareable URL containing your current 10-band EQ">Copy Link</button>
               <input type="file" id="fileInput" accept=".json,.txt" style="display: none;" aria-hidden="true">
             </div>
 
@@ -559,6 +568,7 @@
         </div>
         
         <div class="modal-footer" style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px;">
+          <button id="btnCopyHidDescriptor" class="btn btn-secondary" aria-label="Copy WebHID descriptor JSON">Copy WebHID Descriptor</button>
           <button id="btnSubmitReport" class="btn btn-primary" aria-label="Copy Report and Open GitHub">Generate Report & Open GitHub</button>
         </div>
       </div>

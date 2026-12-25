@@ -1,108 +1,68 @@
-import os
-import sys
+"""Generate Apple Pro Dark monochrome PWA icons for AuraPEQ."""
+from pathlib import Path
+from PIL import Image, ImageDraw
 
-def generate_fallback_png(path, size):
-    # Generates a simple, valid PNG file without PIL dependency.
-    # This is a pre-calculated purple block PNG in base64.
-    # To keep it extremely simple and avoid raw chunk math, we write a basic BMP or simple binary,
-    # or just use a standard base64 encoded PNG for both sizes.
-    import base64
-    
-    # 192x192 base64 solid purple PNG
-    png_192_b64 = (
-        "iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAMAAABlSfgWAAAABlBMVEUFi7X///8FmBUtAAAAAnRSTlMA"
-        "AHa1soQAAAFMSURBVHja7dEBDAMwDMCw+T+9O3u2hUDvsgcEQIAAECAABIgAAQJAgAAQIAAECAABAkCA"
-        "ABAgAAQIAAECOgMECBABAkCAABAgAAQI6AwQIEAECAABAkCAABAgADJAgAAQIAAECAABAkCAABAgAAQI"
-        "AAECQIAAECAABAgAAQJAgAAQIAAECAABAkCAABAgAAQIAAECOgMECBABAkCAABAgAAQI6AwQIEAECAAB"
-        "AkCAABAgADJAgAAQIAAECAABAkCAABAgAAQIAAECQIAAECAABAgAAQJAgAAQIAAECAABAkCAABAgAAQI"
-        "AAECQIAAECAABAgAAQJAgAAQIAAECAABAkCAABAgAAQIAAECOgMECBABAkCAABAgAAQI6AwQIEAECAAB"
-        "AkCAABAgADJAgAAQIAAECAABAkCAABAgAAQIAAECQIAAECAABAgAAQJAgAAQIAAECAABAkCAABAgAAQI"
-        "AAECQIAADgYCDgECLpw4l3cAAAAASUVORK5CYII="
+ROOT = Path(__file__).resolve().parent.parent
+PUBLIC = ROOT / "public"
+PUBLIC.mkdir(parents=True, exist_ok=True)
+
+
+def render_icon(size: int) -> Image.Image:
+    # Supersample 2x for crisp anti-aliased edges
+    ss = size * 2
+    img = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    # Vertical graphite gradient background (#2c2c2e -> #141416)
+    bg = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
+    bg_draw = ImageDraw.Draw(bg)
+    for y in range(ss):
+        t = y / (ss - 1)
+        r = int(44 * (1 - t) + 18 * t)
+        g = int(44 * (1 - t) + 18 * t)
+        b = int(46 * (1 - t) + 20 * t)
+        bg_draw.line([(0, y), (ss, y)], fill=(r, g, b, 255))
+
+    mask = Image.new("L", (ss, ss), 0)
+    mask_draw = ImageDraw.Draw(mask)
+    radius = int(ss * 0.225)
+    mask_draw.rounded_rectangle([0, 0, ss - 1, ss - 1], radius=radius, fill=255)
+    img.paste(bg, (0, 0), mask)
+
+    # Subtle hairline border
+    border_w = max(2, ss // 128)
+    draw.rounded_rectangle(
+        [border_w, border_w, ss - 1 - border_w, ss - 1 - border_w],
+        radius=radius,
+        outline=(255, 255, 255, 38),
+        width=border_w,
     )
-    
-    # 512x512 base64 solid purple PNG
-    png_512_b64 = (
-        "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAMAAADD37SaAAAABlBMVEUFi7X///8FmBUtAAAAAnRSTlMA"
-        "AHa1soQAAAIPSURBVHja7dEBDAMwDMCw+T+9O3u2hUDvsgcEQIAAECAABIgAAQJAgAAQIAAECAABAkCA"
-        "ABAgAAQIAAECOgMECBABAkCAABAgAAQI6AwQIEAECAABAkCAABAgADJAgAAQIAAECAABAkCAABAgAAQI"
-        "AAECQIAAECAABAgAAQJAgAAQIAAECAABAkCAABAgAAQIAAECOgMECBABAkCAABAgAAQI6AwQIEAECAAB"
-        "AkCAABAgADJAgAAQIAAECAABAkCAABAgAAQIAAECQIAAECAABAgAAQJAgAAQIAAECAABAkCAABAgAAQI"
-        "AAECQIAAECAABAgAAQJAgAAQIAAECAABAkCAABAgAAQIAAECOgMECBABAkCAABAgAAQI6AwQIEAECAAB"
-        "AkCAABAgADJAgAAQIAAECAABAkCAABAgAAQIAAECQIAAECAABAgAAQJAgAAQIAAECAABAkCAABAgAAQI"
-        "AAECQIAAECAABAgAAQJAgAAQIAAECAABAkCAABAgAAQIAAECOgMECBABAkCAABAgAAQI6AwQIEAECAAB"
-        "AkCAABAgADJAgAAQIAAECAABAkCAABAgAAQIAAECQIAAECAABAgAAQJAgAAQIAAECAABAkCAABAgAAQI"
-        "AAECQIAAECAABAgAAQJAgAAQIAAECAABAkCAABAgAAQIAAECOgMECBABAkCAABAgAAQI6AwQIEAECAAB"
-        "AkCAABAgADJAgAAQIAAECAABAkCAABAgAAQIAAECQIAAECAABAgAAQJAgAAQIAAECAABAkCAABAgAAQI"
-        "AAECQIAAECAABAgAAQJAgAAQIAAECAABAkCAABAgAAQI8GcgwAMFAQIE/b/k2gAAAABJRU5ErkJggg=="
-    )
-    
-    b64_data = png_192_b64 if size == 192 else png_512_b64
-    with open(path, "wb") as f:
-        f.write(base64.b64decode(b64_data))
-    print(f"Fallback icon written to {path} ({size}x{size})")
 
-try:
-    from PIL import Image, ImageDraw
-    
-    def generate_icon(path, size):
-        # Create a purple-to-pink gradient background
-        image = Image.new("RGBA", (size, size), "#09090b")
-        draw = ImageDraw.Draw(image)
-        
-        # Draw a beautiful radial gradient (simulated using circles)
-        center_x, center_y = size // 2, size // 2
-        max_r = int(size * 0.7)
-        for r in range(max_r, 0, -2):
-            ratio = r / max_r
-            # Interpolate from purple (#8b5cf6) to dark purple/black
-            red = int(139 * (1 - ratio) + 9 * ratio)
-            green = int(92 * (1 - ratio) + 9 * ratio)
-            blue = int(246 * (1 - ratio) + 11 * ratio)
-            draw.ellipse(
-                [center_x - r, center_y - r, center_x + r, center_y + r],
-                fill=(red, green, blue, 255)
-            )
-            
-        # Draw a headphones symbol in the center
-        # Outer arch
-        pad = int(size * 0.28)
-        draw.arc(
-            [pad, pad, size - pad, size - pad],
-            start=180, end=360,
-            fill=(255, 255, 255, 240),
-            width=int(size * 0.08)
-        )
-        # Left and right ear pads
-        pad_w = int(size * 0.12)
-        pad_h = int(size * 0.22)
-        pad_y = int(size * 0.42)
-        draw.rounded_rectangle(
-            [pad - pad_w//2, pad_y, pad + pad_w//2, pad_y + pad_h],
-            radius=int(size * 0.04),
-            fill=(236, 72, 153, 255) # Pink/Magenta ear cushion
-        )
-        draw.rounded_rectangle(
-            [size - pad - pad_w//2, pad_y, size - pad + pad_w//2, pad_y + pad_h],
-            radius=int(size * 0.04),
-            fill=(236, 72, 153, 255)
-        )
-        # Headphone band connector line
-        draw.line(
-            [pad, pad_y + pad_h//2, size - pad, pad_y + pad_h//2],
-            fill=(255, 255, 255, 50),
-            width=int(size * 0.02)
-        )
-        
-        # Save image
-        image.save(path, "PNG")
-        print(f"Premium PWA icon generated successfully at {path} ({size}x{size})")
+    # Crisp white 6-bar waveform matching header logo mark
+    bar_heights = [0.16, 0.36, 0.62, 0.32, 0.48, 0.16]
+    bar_w = int(ss * 0.068)
+    gap = int(ss * 0.056)
+    total_w = len(bar_heights) * bar_w + (len(bar_heights) - 1) * gap
+    start_x = (ss - total_w) // 2
+    center_y = ss // 2
 
-except ImportError:
-    print("PIL (Pillow) not found. Using pre-encoded base64 fallback icons.")
-    generate_icon = generate_fallback_png
+    for i, frac in enumerate(bar_heights):
+        bh = int(ss * frac)
+        x0 = start_x + i * (bar_w + gap)
+        y0 = center_y - bh // 2
+        x1 = x0 + bar_w
+        y1 = y0 + bh
+        draw.rounded_rectangle([x0, y0, x1, y1], radius=bar_w // 2, fill=(245, 245, 247, 255))
 
-# Create public directory if not exists
-os.makedirs("public", exist_ok=True)
+    return img.resize((size, size), Image.Resampling.LANCZOS)
 
-generate_icon("public/icon-192.png", 192)
-generate_icon("public/icon-512.png", 512)
+
+def main() -> None:
+    for size in (192, 512):
+        out = PUBLIC / f"icon-{size}.png"
+        render_icon(size).save(out, "PNG", optimize=True)
+        print(f"Wrote {out}")
+
+
+if __name__ == "__main__":
+    main()
