@@ -59,7 +59,7 @@ AuraPEQ features a multi-protocol hardware communication layer that automaticall
 
 | Protocol | Preamp Precision | Officially Supported DAC Models |
 | :--- | :--- | :--- |
-| **Savitech (Walkplay)** | 1.0 dB steps | Audiocular Aura Pro (CS43198 + SGM8262), Audiocular Aura (CS43131), Fosi Audio DS2, JCally JM20/JM20 Pro, TRN Black Pearl |
+| **Savitech (Walkplay)** | 1.0 dB steps | Audiocular Aura Pro (CS43198 + SGM8262), Audiocular Aura (CS43131), JCally JM20/JM20 Pro, TRN Black Pearl |
 | **Moondrop / Comtrue** | 0.1 dB steps | Moondrop Dawn Pro/Dawn Pro 2, May, Tanchjim Space Lite |
 | **Conexant (Freeman)** | 0.1 dB steps | Moondrop FreeDSP (9-band configuration) |
 | **FiiO** | 0.1 dB steps | FiiO BTR17, KA17, KA15, KB1, etc. |
@@ -90,6 +90,8 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
 **Please do not use for JM98 MAX 2 , JM98 MAX (Cirrus Logic chips as it can cause irreversible problems in these devices)**
+
+**Fosi Audio DS2 (`VID 0x262a`, `PID 0x0001`) is currently unsupported:** Confirmed via WebHID descriptor dumps ([#4](https://github.com/mandy321/Audiocular-Aura/issues/4)) that it only exposes a 16-byte Consumer Control interface (`usagePage: 0x000C`, `reportId: 0`), with no vendor-defined HID endpoint for Savitech PEQ commands.
 
 ---
 
@@ -179,7 +181,7 @@ If you find AuraPEQ helpful, please consider giving this repository a star! It h
 ## 🏷️ Search & Indexing Keywords
 
 If you are looking for resources on equalizers or DAC configuration, this project covers:
-*   **DAC EQ / USB DAC Equalizer**: Configure audio tuning for Audiocular Aura, Fosi Audio, JCally, Moondrop, and FiiO.
+*   **DAC EQ / USB DAC Equalizer**: Configure audio tuning for Audiocular Aura, JCally, Moondrop, and FiiO.
 *   **Parametric Equalizer (PEQ) Equalizer**: Set up precise 10-band audio filter configurations (Gain, Freq, Q-factor) on hardware.
 *   **Hardware DSP Tuning**: Process high-fidelity audio filter math (peaking and shelving biquad filters) directly inside the DAC chip.
 *   **WebHID Equalizer**: Connect, read, and write device parameters directly from your web browser without installing local desktop apps.

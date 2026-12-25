@@ -10,7 +10,7 @@ export const REPORT_ID_FIIO = 7;     // FiiO default
 // Vendor IDs
 export const VID_SAVITECH = 0x0661;           // JCally, generic Savitech
 export const VID_SAVITECH_ALT = 0x0666;       // JCally JM20 Pro, generic Savitech alt
-export const VID_SAVITECH_OFFICIAL = 0x262a;  // Fosi, iBasso
+export const VID_SAVITECH_OFFICIAL = 0x262a;  // Savitech Official (e.g. iBasso DC04 Pro)
 export const VID_COMTRUE = 0x2fc6;            // Moondrop, Tanchjim (Comtrue CT7601)
 export const VID_FIIO = 0x2972;               // FiiO (JA11, KA17, etc.)
 export const VID_AUDIOCULAR = 0x3302;         // TTGK Technology / Audiocular Aura
@@ -106,10 +106,10 @@ export const KNOWN_DACS: IdentifiedDac[] = [
 	},
 	{
 		vid: VID_SAVITECH_OFFICIAL,
-		name: "Fosi Audio DS2 / iBasso DC04 Pro",
+		name: "iBasso DC04 Pro / Savitech Official",
 		chipset: "Savitech Official (CB5100 series)",
 		protocol: "SAVITECH",
-		description: "Vibrant and powerful portable DAC/AMP with digital filter customization.",
+		description: "Portable DAC/AMP using Savitech official VID (0x262a). Note: Fosi Audio DS2 (PID 0x0001) does not expose a vendor HID PEQ interface over WebHID.",
 	},
 	{
 		vid: VID_SAVITECH,

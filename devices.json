@@ -24,10 +24,10 @@
   },
   {
     "vid": 9770,
-    "name": "Fosi Audio DS2 / iBasso DC04 Pro",
+    "name": "iBasso DC04 Pro / Savitech Official",
     "chipset": "Savitech Official (CB5100 series)",
     "protocol": "SAVITECH",
-    "description": "Vibrant and powerful portable DAC/AMP with digital filter customization."
+    "description": "Portable DAC/AMP using Savitech official VID (0x262a). Note: Fosi Audio DS2 (PID 0x0001) does not expose a vendor HID PEQ interface over WebHID."
   },
   {
     "vid": 1633,
