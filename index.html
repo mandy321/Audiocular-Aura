@@ -181,6 +181,7 @@
             <button id="btnRedo" class="btn btn-secondary btn-sm" disabled aria-label="Redo last action">
               <span class="icon">↷</span> <span data-i18n="btn_redo">Redo</span>
             </button>
+            <button id="btnReset" class="btn btn-secondary btn-sm reset" disabled aria-label="Reset EQ to flat settings" data-i18n="btn_reset_defaults" title="Reset all bands to 0 dB across default frequencies">Reset EQ</button>
             <div class="compare-group" id="compareGroup" role="group" aria-label="A/B Comparison">
               <button id="btnCompareOff" class="btn-segment active-off" data-i18n="compare_off" title="Exit comparison (restores Original EQ)">Off</button>
               <button id="btnCompareA" class="btn-segment" data-i18n="compare_a" title="Audition your saved Original EQ">Original</button>
@@ -241,7 +242,6 @@
               <p class="card-subtitle" data-i18n="preset_utilities_subtitle">Import or export preset profiles.</p>
             </div>
             <div class="button-group flex-wrap">
-              <button id="btnReset" class="btn btn-secondary reset" disabled aria-label="Reset EQ to flat settings" data-i18n="btn_reset_defaults">Reset EQ</button>
               <button id="btnResetFlat" class="btn btn-secondary reset hidden" disabled aria-hidden="true" aria-label="Reset all EQ bands to flat neutral values" data-i18n="btn_reset_flat">Reset to Flat</button>
               <button id="btnImport" class="btn btn-secondary" aria-label="Import EQ Preset file" data-i18n="btn_import_preset">IMPORT PRESET</button>
               <button id="btnExport" class="btn btn-secondary" disabled aria-label="Export EQ Preset as JSON file" data-i18n="btn_export_json">EXPORT JSON</button>
