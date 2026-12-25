@@ -971,7 +971,7 @@ export async function resetToFlat() {
 
 	eqState = eqState.map((_, i) => ({
 		index: i,
-		freq: 1000,
+		freq: DEFAULT_FREQS[i] || 1000,
 		gain: 0,
 		q: 1.0,
 		type: "PK",

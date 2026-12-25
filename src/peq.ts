@@ -189,10 +189,10 @@ export function resizeCanvas() {
  */
 function drawGrid(c: CanvasRenderingContext2D, width: number, height: number) {
 	// Background grid lines style
-	c.strokeStyle = "rgba(255, 255, 255, 0.04)";
+	c.strokeStyle = "rgba(255, 255, 255, 0.05)";
 	c.lineWidth = 1;
-	c.font = "10px 'Outfit', sans-serif";
-	c.fillStyle = "rgba(255, 255, 255, 0.4)";
+	c.font = "10px -apple-system, BlinkMacSystemFont, 'SF Mono', ui-monospace, monospace";
+	c.fillStyle = "rgba(235, 235, 245, 0.5)";
 	c.textAlign = "right";
 
 	// Horizontal Gain lines
@@ -202,13 +202,15 @@ function drawGrid(c: CanvasRenderingContext2D, width: number, height: number) {
 		c.moveTo(CONFIG.padding, y);
 		c.lineTo(width - CONFIG.padding, y);
 		c.stroke();
-		if (g !== 0) c.fillText(`${g} dB`, CONFIG.padding - 8, y + 3);
+		c.fillStyle = g === 0 ? "rgba(235, 235, 245, 0.72)" : "rgba(235, 235, 245, 0.48)";
+		c.fillText(g === 0 ? "0 dB" : `${g > 0 ? "+" : ""}${g} dB`, CONFIG.padding - 8, y + 3);
 	}
+	c.fillStyle = "rgba(235, 235, 245, 0.5)";
 
 	// Mid-zero reference line
 	const zeroY = gainToY(0, height);
-	c.strokeStyle = "rgba(139, 92, 246, 0.2)"; // Deep violet reference line
-	c.lineWidth = 1.5;
+	c.strokeStyle = "rgba(255, 255, 255, 0.16)"; // Crisp hairline 0 dB reference
+	c.lineWidth = 1;
 	c.beginPath();
 	c.moveTo(CONFIG.padding, zeroY);
 	c.lineTo(width - CONFIG.padding, zeroY);
@@ -299,26 +301,45 @@ function drawCurve(c: CanvasRenderingContext2D, width: number, height: number) {
 	}
 
 	// 3. Draw combined curve (with active EQ + virtual tilt filters)
-	c.beginPath();
-	
-	// Create a beautiful glowing gradient for the EQ curve
-	const gradient = c.createLinearGradient(CONFIG.padding, 0, width - CONFIG.padding, 0);
-	gradient.addColorStop(0, "#a78bfa"); // Neon violet-purple
-	gradient.addColorStop(0.5, "#ec4899"); // Magenta/Pink aura
-	gradient.addColorStop(1, "#8b5cf6"); // Deep violet
-	
-	c.strokeStyle = gradient;
-	c.lineWidth = 3.5;
-	c.shadowBlur = 15;
-	c.shadowColor = "rgba(167, 139, 250, 0.5)"; // Aura glow
-
+	const zeroY = gainToY(0, height);
+	const points: Array<[number, number]> = [];
 	for (let i = 0; i <= endX - startX; i++) {
 		const x = startX + i;
 		const freq = xToFreq(x, width);
 		const tiltGain = (window as any).getTiltGainAtFreq?.(freq) || 0;
 		const totalGain = getMagnitude(freq, activeCoeffs) + tiltGain;
-		const y = gainToY(totalGain, height);
+		points.push([x, gainToY(totalGain, height)]);
+	}
 
+	// 3a. Translucent area fill between curve and 0 dB line (Logic Pro / FabFilter style)
+	if (points.length > 0) {
+		c.beginPath();
+		c.moveTo(points[0][0], zeroY);
+		for (const [x, y] of points) c.lineTo(x, y);
+		c.lineTo(points[points.length - 1][0], zeroY);
+		c.closePath();
+		const fillGrad = c.createLinearGradient(0, CONFIG.padding, 0, height - CONFIG.padding);
+		fillGrad.addColorStop(0, "rgba(10, 132, 255, 0.22)");
+		fillGrad.addColorStop(0.5, "rgba(10, 132, 255, 0.04)");
+		fillGrad.addColorStop(1, "rgba(10, 132, 255, 0.16)");
+		c.fillStyle = fillGrad;
+		c.fill();
+	}
+
+	// 3b. Crisp Apple System Blue curve stroke
+	c.beginPath();
+	const gradient = c.createLinearGradient(CONFIG.padding, 0, width - CONFIG.padding, 0);
+	gradient.addColorStop(0, "#0a84ff");
+	gradient.addColorStop(0.5, "#5ac8fa");
+	gradient.addColorStop(1, "#0a84ff");
+
+	c.strokeStyle = gradient;
+	c.lineWidth = 2.5;
+	c.shadowBlur = 8;
+	c.shadowColor = "rgba(10, 132, 255, 0.35)";
+
+	for (let i = 0; i < points.length; i++) {
+		const [x, y] = points[i];
 		if (i === 0) c.moveTo(x, y);
 		else c.lineTo(x, y);
 	}
@@ -334,18 +355,21 @@ function drawHandles(
 	width: number,
 	height: number,
 ) {
+	// Track nearby label anchors so stacked bands (e.g. all at 1 kHz, 0 dB) remain readable
+	const labelCounts = new Map<string, number>();
+
 	localBands.forEach((band) => {
 		const x = freqToX(band.freq, width);
 		const y = gainToY(band.gain, height);
 		const isSelected = band.index === selectedIndex;
 		const isDisabled = !band.enabled;
 
-		// 1. Draw outer glowing ring for selected band
+		// 1. Draw outer ring for selected band
 		if (isSelected) {
 			c.beginPath();
 			c.arc(x, y, 12, 0, 2 * Math.PI);
-			c.fillStyle = "rgba(167, 139, 250, 0.25)";
-			c.strokeStyle = "rgba(236, 72, 153, 0.5)";
+			c.fillStyle = "rgba(10, 132, 255, 0.2)";
+			c.strokeStyle = "rgba(10, 132, 255, 0.55)";
 			c.lineWidth = 1;
 			c.fill();
 			c.stroke();
@@ -353,25 +377,33 @@ function drawHandles(
 
 		// 2. Draw core handle
 		c.beginPath();
-		c.arc(x, y, isSelected ? 8 : 6, 0, 2 * Math.PI);
+		c.arc(x, y, isSelected ? 7 : 5.5, 0, 2 * Math.PI);
 
 		if (isDisabled) {
-			c.fillStyle = isSelected ? "rgba(239, 68, 68, 0.5)" : "rgba(100, 116, 139, 0.4)";
-			c.strokeStyle = "rgba(255, 255, 255, 0.1)";
+			c.fillStyle = isSelected ? "rgba(255, 69, 58, 0.45)" : "rgba(120, 120, 128, 0.4)";
+			c.strokeStyle = "rgba(255, 255, 255, 0.14)";
 		} else {
-			c.fillStyle = isSelected ? "#ffffff" : "#ec4899"; // White when selected, magenta when active
-			c.strokeStyle = isSelected ? "#ec4899" : "#8b5cf6"; // Violet borders
+			c.fillStyle = isSelected ? "#ffffff" : "#0a84ff";
+			c.strokeStyle = isSelected ? "#0a84ff" : "rgba(255, 255, 255, 0.85)";
 		}
 
-		c.lineWidth = 2.5;
+		c.lineWidth = 2;
 		c.fill();
 		c.stroke();
 
-		// 3. Draw band number label above handle
-		c.fillStyle = isSelected ? "#ffffff" : "rgba(255, 255, 255, 0.6)";
-		c.font = "bold 9px 'Outfit', sans-serif";
-		c.textAlign = "center";
-		c.fillText((band.index + 1).toString(), x, y - (isSelected ? 14 : 11));
+		// 3. Draw crisp band number label (avoid stacking overlapping labels into a blob)
+		const bucketKey = `${Math.round(x / 18)}:${Math.round(y / 18)}`;
+		const stackIdx = labelCounts.get(bucketKey) || 0;
+		labelCounts.set(bucketKey, stackIdx + 1);
+
+		const labelOffset = (isSelected ? 15 : 12) + stackIdx * 11;
+		const labelY = y - labelOffset < 14 ? y + (isSelected ? 22 : 19) + stackIdx * 11 : y - labelOffset;
+		if (stackIdx < 3 || isSelected) {
+			c.fillStyle = isSelected ? "#ffffff" : "rgba(245, 245, 247, 0.88)";
+			c.font = "600 10px -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif";
+			c.textAlign = "center";
+			c.fillText(stackIdx === 2 && !isSelected ? "…" : (band.index + 1).toString(), x, labelY);
+		}
 	});
 }
 
@@ -440,7 +472,7 @@ function drawTooltip(c: CanvasRenderingContext2D, width: number, height: number)
 	c.shadowOffsetX = 0;
 	c.shadowOffsetY = 6;
 
-	// Glassmorphic background and border
+	// Apple dark frosted tooltip
 	drawRoundedRect(
 		c,
 		tx,
@@ -448,9 +480,9 @@ function drawTooltip(c: CanvasRenderingContext2D, width: number, height: number)
 		tooltipW,
 		tooltipH,
 		radius,
-		"rgba(15, 23, 42, 0.92)", // Slate-900 glass look
-		"rgba(167, 139, 250, 0.35)", // Violet border
-		1.5,
+		"rgba(28, 28, 30, 0.94)",
+		"rgba(255, 255, 255, 0.16)",
+		1,
 	);
 	c.restore();
 
@@ -549,6 +581,9 @@ export function renderPEQ(
 			if (closestIdx !== -1) {
 				draggingIndex = closestIdx;
 				selectedIndex = closestIdx;
+				if (typeof (window as any).setFocusedBand === "function") {
+					(window as any).setFocusedBand(closestIdx);
+				}
 				draw();
 			}
 		});
