@@ -89,7 +89,7 @@ Reload udev rules and re-plug the DAC:
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
-Please do not use for JM98 MAX 2 , JM98 MAX (Cirrus Logic chips as it can cause irreversible problems in these devices)
+**Please do not use for JM98 MAX 2 , JM98 MAX (Cirrus Logic chips as it can cause irreversible problems in these devices)**
 
 ---
 
