@@ -1125,29 +1125,30 @@ function encodeBiquadConexantForRate(type: string, freq: number, gain: number, q
  * Packs a Conexant transaction into a little-endian 32-bit packet array.
  */
 function buildConexantPacket(commandId: number, data: number[]): Uint8Array {
+	// WebHID sendReport(1, packet) prepends Report ID 1 on the wire, so do not put it at packet[0].
 	const packet = new Uint8Array(61);
-	packet[0] = 1; // Report ID = 1
-	packet[1] = 1 & 0xff; // transaction ID low
-	packet[2] = (1 >> 8) & 0xff; // transaction ID high
+	packet[0] = 1 & 0xff; // transaction ID low
+	packet[1] = (1 >> 8) & 0xff; // transaction ID high
 
 	const numWords = data.length;
 	const p1_combined = (numWords & 0xff) | ((commandId & 0xfff) << 16);
-	packet[3] = p1_combined & 0xff;
-	packet[4] = (p1_combined >> 8) & 0xff;
-	packet[5] = (p1_combined >> 16) & 0xff;
-	packet[6] = (p1_combined >> 24) & 0xff;
+	packet[2] = p1_combined & 0xff;
+	packet[3] = (p1_combined >> 8) & 0xff;
+	packet[4] = (p1_combined >> 16) & 0xff;
+	packet[5] = (p1_combined >> 24) & 0xff;
 
 	// Module ID = CafId("CTRL") = 0xB32D2300
 	const moduleId = 0xB32D2300;
-	packet[7] = moduleId & 0xff;
-	packet[8] = (moduleId >> 8) & 0xff;
-	packet[9] = (moduleId >> 16) & 0xff;
-	packet[10] = (moduleId >> 24) & 0xff;
+	packet[6] = moduleId & 0xff;
+	packet[7] = (moduleId >> 8) & 0xff;
+	packet[8] = (moduleId >> 16) & 0xff;
+	packet[9] = (moduleId >> 24) & 0xff;
 
-	// Write 32-bit data words
+	// Write 32-bit little-endian data words (guard against exceeding 61-byte report payload)
 	for (let i = 0; i < numWords; i++) {
+		const offset = 10 + i * 4;
+		if (offset + 3 >= packet.length) break;
 		const val = data[i];
-		const offset = 11 + i * 4;
 		packet[offset] = val & 0xff;
 		packet[offset + 1] = (val >> 8) & 0xff;
 		packet[offset + 2] = (val >> 16) & 0xff;
