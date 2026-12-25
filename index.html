@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <link rel="manifest" href="./manifest.json?v=4">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.json?v=5">
   <meta name="theme-color" content="#000000">
   
   <!-- SEO Tags -->
@@ -107,6 +109,7 @@
               <div class="preamp-title-col">
                 <span class="preamp-title" data-i18n="preamp_title">Pre-Amp Gain</span>
                 <span id="globalGainDisplay" class="preamp-value">0 dB</span>
+                <span id="preampPeakReadout" class="preamp-peak-badge hidden" title="Estimated peak boost after preamp"></span>
               </div>
               <label class="auto-preamp-toggle-wrapper" style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px; color: rgba(255,255,255,0.7);">
                 <input type="checkbox" id="checkAutoPreamp" style="cursor: pointer;">
@@ -183,10 +186,16 @@
             <button id="btnRedo" class="btn btn-secondary btn-sm" disabled aria-label="Redo last action">
               <span class="icon">↷</span> <span data-i18n="btn_redo">Redo</span>
             </button>
+            <button id="btnReset" class="btn btn-secondary btn-sm reset" disabled aria-label="Reset EQ to flat settings" data-i18n="btn_reset_defaults" title="Reset all bands to 0 dB across default frequencies">Reset EQ</button>
             <div class="compare-group" id="compareGroup" role="group" aria-label="A/B Comparison">
               <button id="btnCompareOff" class="btn-segment active-off" data-i18n="compare_off" title="Exit comparison (restores Original EQ)">Off</button>
               <button id="btnCompareA" class="btn-segment" data-i18n="compare_a" title="Audition your saved Original EQ">Original</button>
               <button id="btnCompareB" class="btn-segment" data-i18n="compare_b" title="Audition your edited Compare EQ">Compare</button>
+            </div>
+            <div class="compare-group graph-scale-group" id="graphScaleGroup" role="group" aria-label="Graph dB Scale">
+              <button class="btn-segment" data-scale="6" title="±6 dB precision scale">±6</button>
+              <button class="btn-segment active" data-scale="12" title="±12 dB standard scale">±12</button>
+              <button class="btn-segment" data-scale="24" title="±24 dB wide scale">±24</button>
             </div>
             <button id="btnShortcuts" class="btn btn-secondary btn-sm" aria-label="Show Keyboard Shortcuts">
               <span data-i18n="btn_shortcuts">Shortcuts</span>
@@ -243,11 +252,11 @@
               <p class="card-subtitle" data-i18n="preset_utilities_subtitle">Import or export preset profiles.</p>
             </div>
             <div class="button-group flex-wrap">
-              <button id="btnReset" class="btn btn-secondary reset" disabled aria-label="Reset EQ to flat settings" data-i18n="btn_reset_defaults">Reset EQ</button>
               <button id="btnResetFlat" class="btn btn-secondary reset hidden" disabled aria-hidden="true" aria-label="Reset all EQ bands to flat neutral values" data-i18n="btn_reset_flat">Reset to Flat</button>
               <button id="btnImport" class="btn btn-secondary" aria-label="Import EQ Preset file" data-i18n="btn_import_preset">IMPORT PRESET</button>
               <button id="btnExport" class="btn btn-secondary" disabled aria-label="Export EQ Preset as JSON file" data-i18n="btn_export_json">EXPORT JSON</button>
               <button id="btnExportTxt" class="btn btn-secondary" disabled aria-label="Export EQ Preset as AutoEq parametric text file" data-i18n="btn_export_text">EXPORT TEXT</button>
+              <button id="btnShareLink" class="btn btn-secondary" aria-label="Copy shareable EQ link" title="Copy a shareable URL containing your current 10-band EQ">Copy Link</button>
               <input type="file" id="fileInput" accept=".json,.txt" style="display: none;" aria-hidden="true">
             </div>
 
@@ -561,6 +570,7 @@
         </div>
         
         <div class="modal-footer" style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px;">
+          <button id="btnCopyHidDescriptor" class="btn btn-secondary" aria-label="Copy WebHID descriptor JSON">Copy WebHID Descriptor</button>
           <button id="btnSubmitReport" class="btn btn-primary" aria-label="Copy Report and Open GitHub">Generate Report & Open GitHub</button>
         </div>
       </div>
