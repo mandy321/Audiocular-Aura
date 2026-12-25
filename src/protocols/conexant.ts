@@ -15,33 +15,26 @@ export const CONEXANT_SAMPLE_RATES: ReadonlyArray<[number, number]> = [
 
 /**
  * Pack a Conexant transaction into a 61-byte little-endian WebHID report payload.
- * WebHID sendReport(1, packet) prepends Report ID 1 on the wire, so byte 0 is txId low.
+ * WebHID sendReport(1, packet) prepends Report ID 1 on the wire.
+ *
+ * Validated layout (verified on Moondrop FreeDSP 0x35D8:0x1496):
+ * - Byte 0:     0x00
+ * - Bytes 1–4:  count | (commandId << 16) (LE uint32)
+ * - Bytes 5–8:  moduleId = 0xB32D2300 (LE uint32)
+ * - Bytes 9–60: up to 13 LE uint32 data words
  */
 export function buildConexantPacket(commandId: number, data: number[]): Uint8Array {
 	const packet = new Uint8Array(CONEXANT_PACKET_SIZE);
-	packet[0] = 1 & 0xff; // transaction ID low
-	packet[1] = (1 >> 8) & 0xff; // transaction ID high
+	const view = new DataView(packet.buffer);
+	const numWords = Math.min(data.length, 13);
 
-	const numWords = data.length;
-	const p1Combined = (numWords & 0xff) | ((commandId & 0xfff) << 16);
-	packet[2] = p1Combined & 0xff;
-	packet[3] = (p1Combined >> 8) & 0xff;
-	packet[4] = (p1Combined >> 16) & 0xff;
-	packet[5] = (p1Combined >> 24) & 0xff;
-
-	packet[6] = CONEXANT_MODULE_CTRL & 0xff;
-	packet[7] = (CONEXANT_MODULE_CTRL >> 8) & 0xff;
-	packet[8] = (CONEXANT_MODULE_CTRL >> 16) & 0xff;
-	packet[9] = (CONEXANT_MODULE_CTRL >> 24) & 0xff;
+	packet[0] = 0x00;
+	const p1Combined = (numWords & 0xffff) | ((commandId & 0x7fff) << 16);
+	view.setUint32(1, p1Combined >>> 0, true);
+	view.setUint32(5, CONEXANT_MODULE_CTRL, true);
 
 	for (let i = 0; i < numWords; i++) {
-		const offset = 10 + i * 4;
-		if (offset + 3 >= packet.length) break;
-		const val = data[i];
-		packet[offset] = val & 0xff;
-		packet[offset + 1] = (val >> 8) & 0xff;
-		packet[offset + 2] = (val >> 16) & 0xff;
-		packet[offset + 3] = (val >> 24) & 0xff;
+		view.setUint32(9 + i * 4, data[i] >>> 0, true);
 	}
 
 	return packet;
