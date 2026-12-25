@@ -1,0 +1,1013 @@
+/* ==========================================================================
+   AuraPEQ — Apple Pro Dark Theme
+   Inspired by macOS Logic Pro, Audio MIDI Setup & System Settings
+   Pure graphite surfaces, single functional accent, hairline borders,
+   concentric radii, tabular numerals, sentence-case typography.
+   ========================================================================== */
+
+:root {
+  --bg-primary: #000000;
+  --bg-card: #111113;
+  --bg-card-hover: #161619;
+  --bg-elevated: #1c1c1e;
+  --bg-control: rgba(255, 255, 255, 0.06);
+  --bg-control-hover: rgba(255, 255, 255, 0.11);
+
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-hover: rgba(255, 255, 255, 0.22);
+
+  /* Single restrained functional accent (Apple System Blue) */
+  --color-accent: #0a84ff;
+  --color-accent-hover: #3399ff;
+  --color-accent-soft: rgba(10, 132, 255, 0.16);
+  --color-accent-dim: rgba(10, 132, 255, 0.22);
+
+  /* Map legacy violet/magenta tokens to calm Apple palette */
+  --color-violet: #0a84ff;
+  --color-violet-glow: rgba(10, 132, 255, 0.28);
+  --color-magenta: #5ac8fa;
+  --color-magenta-glow: rgba(90, 200, 250, 0.22);
+
+  /* Semantic Status Colors */
+  --color-online: #30d158;
+  --color-online-glow: rgba(48, 209, 88, 0.28);
+  --color-offline: rgba(235, 235, 245, 0.42);
+  --color-warning: #ff9f0a;
+  --color-danger: #ff453a;
+  --color-danger-glow: rgba(255, 69, 58, 0.24);
+
+  /* Apple Dark Typography Colors */
+  --text-primary: #f5f5f7;
+  --text-secondary: rgba(235, 235, 245, 0.62);
+  --text-dim: rgba(235, 235, 245, 0.38);
+
+  /* Concentric Radii */
+  --border-radius: 18px;
+  --radius-inner: 12px;
+  --radius-control: 10px;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --transition-speed: 0.2s;
+  --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  /* Fonts */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+}
+
+/* --- Base Canvas (No Neon Radial Blobs) --- */
+body.aura-app-theme {
+  font-family: var(--font-sans);
+  background-color: var(--bg-primary);
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255, 255, 255, 0.045) 0%, transparent 65%);
+  color: var(--text-primary);
+  padding: 20px 24px 48px;
+  line-height: 1.45;
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.app-wrapper {
+  max-width: 1360px;
+  gap: 20px;
+}
+
+/* --- Slim Frosted Top Bar --- */
+.app-header {
+  padding: 12px 0 18px;
+  border-bottom: 1px solid var(--border-color);
+  gap: 16px;
+}
+
+.main-title {
+  font-family: var(--font-sans);
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  background: none;
+  -webkit-background-clip: initial;
+  -webkit-text-fill-color: var(--text-primary);
+  color: var(--text-primary);
+  gap: 10px;
+}
+
+.app-logo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #2c2c2e 0%, #1c1c1e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f5f5f7;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.subtitle {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  font-weight: 400;
+  margin-top: 2px;
+  letter-spacing: -0.005em;
+}
+
+.chipset-badge {
+  background: var(--bg-control);
+  border: 1px solid var(--border-color);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.lang-select {
+  background: var(--bg-control);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 6px 12px;
+  min-height: 32px;
+  cursor: pointer;
+  transition: background var(--transition-speed) var(--ease-apple), border-color var(--transition-speed) var(--ease-apple);
+}
+
+.lang-select:hover {
+  background: var(--bg-control-hover);
+  border-color: var(--border-strong);
+}
+
+/* --- Elevated Cards (Restrained, Crisp Hairline) --- */
+.control-card,
+.eq-visualizer-card {
+  background: var(--bg-card);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 22px 24px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 12px 32px rgba(0, 0, 0, 0.35);
+  transition: border-color var(--transition-speed) var(--ease-apple);
+}
+
+.control-card:hover {
+  border-color: var(--border-strong);
+}
+
+.card-header {
+  margin-bottom: 18px;
+}
+
+.card-title {
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  color: var(--text-primary);
+}
+
+.card-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+
+/* --- Alerts Banner --- */
+.alert-banner {
+  background: rgba(255, 159, 10, 0.08);
+  border: 1px solid rgba(255, 159, 10, 0.22);
+  border-radius: var(--radius-inner);
+  padding: 14px 18px;
+  box-shadow: none;
+}
+
+.alert-title {
+  color: var(--color-warning);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.alert-text {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+/* --- Buttons (Apple Hierarchy, Sentence Case, Zero Neon Glow) --- */
+.btn {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  padding: 8px 16px;
+  min-height: 36px;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  transition:
+    background var(--transition-speed) var(--ease-apple),
+    border-color var(--transition-speed) var(--ease-apple),
+    color var(--transition-speed) var(--ease-apple),
+    transform 0.12s var(--ease-apple),
+    opacity var(--transition-speed) var(--ease-apple);
+}
+
+.btn-sm {
+  min-height: 32px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  border-radius: 8px;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:focus-visible,
+.btn-segment:focus-visible,
+.premium-select:focus-visible,
+.premium-input:focus-visible,
+.lang-select:focus-visible,
+.btn-close-modal:focus-visible,
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: var(--color-accent);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  transform: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.btn-secondary {
+  background: var(--bg-control);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+  box-shadow: none;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--bg-control-hover);
+  border-color: var(--border-strong);
+  transform: none;
+}
+
+.btn-accent {
+  background: var(--color-accent-soft);
+  border-color: rgba(10, 132, 255, 0.28);
+  color: #66b2ff;
+  box-shadow: none;
+}
+
+.btn-accent:hover:not(:disabled) {
+  background: rgba(10, 132, 255, 0.24);
+  border-color: rgba(10, 132, 255, 0.42);
+  color: #ffffff;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-highlight {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: transparent;
+  color: #000000;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.btn-highlight:hover:not(:disabled) {
+  background: #ffffff;
+  color: #000000;
+  transform: none;
+  box-shadow: 0 2px 10px rgba(255, 255, 255, 0.16);
+}
+
+.btn-danger {
+  background: rgba(255, 69, 58, 0.14);
+  border-color: rgba(255, 69, 58, 0.28);
+  color: var(--color-danger);
+  box-shadow: none;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: rgba(255, 69, 58, 0.24);
+  border-color: rgba(255, 69, 58, 0.45);
+  color: #ff6961;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-secondary-text {
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 0.78rem;
+  font-weight: 500;
+  border-radius: 8px;
+  min-height: 32px;
+  padding: 6px 10px;
+}
+
+.btn-secondary-text:hover {
+  background: var(--bg-control);
+  color: #ffffff;
+}
+
+.btn-clear-log {
+  background: var(--bg-control);
+  border-color: var(--border-color);
+  color: var(--text-secondary);
+  border-radius: 8px;
+  min-height: 28px;
+  padding: 4px 10px;
+}
+
+/* --- Status Pill Badges --- */
+.badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  text-transform: none;
+}
+
+.badge-offline {
+  background: var(--bg-control);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.badge-online {
+  background: rgba(48, 209, 88, 0.14);
+  color: var(--color-online);
+  border: 1px solid rgba(48, 209, 88, 0.3);
+  box-shadow: none;
+}
+
+.active-eq-label,
+.preamp-title {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.active-eq-value {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.preamp-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-shadow: none;
+}
+
+/* --- Segmented Control (macOS Style) --- */
+.compare-group {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.btn-segment {
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  transition: background var(--transition-speed) var(--ease-apple), color var(--transition-speed) var(--ease-apple);
+}
+
+.btn-segment:hover:not(.active-off):not(.active) {
+  color: var(--text-primary);
+}
+
+.btn-segment.active-off,
+.btn-segment.active,
+.btn-segment.active-a,
+.btn-segment.active-b {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* --- Visualizer Canvas Frame --- */
+.canvas-wrapper-full,
+.canvas-card {
+  background: #0a0a0c;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-inner);
+  overflow: hidden;
+}
+
+/* --- Tabular Numerals on All Readouts --- */
+.control-value,
+.tilt-value-badge,
+.tilt-values-label,
+.info-value,
+.fw-text,
+.band-item-subtitle,
+.strip-value,
+.strip-freq,
+.strip-gain,
+.strip-q {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.control-value {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.control-label,
+.control-label-row {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* --- Inputs & Selects --- */
+.premium-input,
+.premium-select,
+.input-field input[type="text"] {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  padding: 9px 12px;
+  min-height: 36px;
+  transition: border-color var(--transition-speed) var(--ease-apple), background var(--transition-speed) var(--ease-apple);
+}
+
+.premium-input:hover,
+.premium-select:hover,
+.input-field input[type="text"]:hover {
+  border-color: var(--border-strong);
+}
+
+.premium-input:focus,
+.premium-select:focus,
+.input-field input[type="text"]:focus {
+  border-color: var(--color-accent);
+  background: #222225;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.22);
+}
+
+/* --- Sleek Apple Range Sliders --- */
+.preamp-slider,
+.premium-range,
+.tilt-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.preamp-slider::-webkit-slider-thumb,
+.premium-range::-webkit-slider-thumb,
+.tilt-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 0.5px solid rgba(0, 0, 0, 0.25);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s var(--ease-apple);
+}
+
+.preamp-slider:not(:disabled)::-webkit-slider-thumb:hover,
+.premium-range:not(:disabled)::-webkit-slider-thumb:hover,
+.tilt-slider:not(:disabled)::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+/* --- Authentic iOS / macOS Toggle Switch --- */
+.switch {
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.switch .slider {
+  background-color: rgba(120, 120, 128, 0.36);
+  border: none;
+  border-radius: 9999px;
+  transition: background-color 0.2s var(--ease-apple);
+}
+
+.switch .slider::before {
+  height: 20px;
+  width: 20px;
+  left: 2px;
+  bottom: 2px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
+  transition: transform 0.2s var(--ease-apple);
+}
+
+.switch input:checked+.slider {
+  background-color: var(--color-online);
+}
+
+.switch input:checked+.slider::before {
+  transform: translateX(16px);
+}
+
+/* --- Tilt Sub-Panel --- */
+/* --- Switch Knob (Match style.css :before specificity) --- */
+.switch .slider {
+  background-color: rgba(120, 120, 128, 0.36) !important;
+  border: none !important;
+  border-radius: 9999px !important;
+}
+
+.switch .slider:before,
+.switch .slider::before {
+  height: 18px !important;
+  width: 18px !important;
+  left: 3px !important;
+  bottom: 3px !important;
+  background-color: #ffffff !important;
+  border-radius: 50% !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35) !important;
+  transition: transform 0.2s var(--ease-apple) !important;
+}
+
+.switch input:checked+.slider {
+  background-color: var(--color-online) !important;
+}
+
+.switch input:checked+.slider:before,
+.switch input:checked+.slider::before {
+  transform: translateX(20px) !important;
+}
+
+/* --- Header Select Padding --- */
+.lang-select {
+  padding: 6px 16px 6px 12px;
+  min-width: 96px;
+}
+
+/* --- Connection Card & Preamp Layout Fixes --- */
+.connection-card .control-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.preamp-group {
+  margin-left: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 14px;
+}
+
+.preamp-labels {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+}
+
+.preamp-title-col {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.preamp-value {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.preamp-slider-wrapper {
+  width: 100%;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.preamp-slider {
+  width: 100%;
+}
+
+.preamp-step-indicator {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.preamp-step-indicator.warning {
+  color: var(--color-warning);
+}
+
+/* --- DAC Identified Metadata Grid --- */
+.dac-badge-icon {
+  display: none;
+}
+
+.dac-badge-name {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dac-badge-chipset {
+  font-size: 0.78rem;
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+.device-info-details {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.info-label {
+  font-size: 0.66rem;
+  letter-spacing: 0.03em;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.info-value {
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* --- Global Tone Tilt Spacing Fixes --- */
+.tilt-control-panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-inner);
+  padding: 12px 16px;
+  min-width: 310px;
+}
+
+.tilt-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 10px;
+}
+
+.tilt-panel-title {
+  white-space: nowrap;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-primary);
+}
+
+.tilt-values-label {
+  white-space: nowrap;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.tilt-value-badge {
+  background: var(--bg-control);
+  color: var(--text-primary);
+  border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: 58px;
+  text-align: right;
+  padding: 2px 7px;
+  font-size: 0.72rem;
+}
+
+/* --- Hardware Memory Controls (Clean Vertical Stack) --- */
+.sync-card {
+  justify-content: flex-start !important;
+  gap: 8px;
+}
+
+.sync-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.sync-actions .btn {
+  width: 100% !important;
+  min-height: 44px;
+  font-size: 0.84rem;
+  justify-content: center;
+}
+
+.sync-hint {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  margin: -4px 2px 6px;
+  line-height: 1.35;
+}
+
+/* --- Collapsible Developer Console --- */
+.log-disclosure {
+  width: 100%;
+}
+
+.log-summary {
+  list-style: none;
+  cursor: pointer;
+  margin-bottom: 0 !important;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+}
+
+.log-summary::-webkit-details-marker {
+  display: none;
+}
+
+.log-summary .log-title::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 8px;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  transition: transform 0.18s var(--ease-apple);
+}
+
+.log-disclosure[open] .log-summary .log-title::before {
+  transform: rotate(90deg);
+}
+
+.log-disclosure[open] .log-body {
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+/* --- EQ Band Role Labels (Calm Apple Tone instead of Neon Green) --- */
+.eq-strip .strip-label,
+.strip-label,
+.eq-strip .band-role,
+.eq-strip .strip-subtitle,
+.eq-strip .band-sublabel {
+  color: var(--text-secondary) !important;
+  font-weight: 500;
+  font-size: 0.72rem;
+}
+
+/* --- EQ Strips --- */
+.eq-strip,
+.band-strip {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-inner);
+  transition: border-color var(--transition-speed) var(--ease-apple), background var(--transition-speed) var(--ease-apple);
+}
+
+.eq-strip:hover,
+.band-strip:hover {
+  border-color: var(--border-strong);
+  background: #202023;
+}
+
+.eq-strip.selected,
+.band-strip.selected,
+.band-item-selected {
+  background: rgba(10, 132, 255, 0.08);
+  border-color: rgba(10, 132, 255, 0.38);
+}
+
+/* --- DAC Identified Card --- */
+.dac-badge-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-inner);
+}
+
+/* --- Modals (Frosted Sheet) --- */
+.modal-overlay {
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.modal-content {
+  background: #161618;
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+.btn-close-modal {
+  background: var(--bg-control);
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  transition: background var(--transition-speed) var(--ease-apple), color var(--transition-speed) var(--ease-apple);
+}
+
+.btn-close-modal:hover {
+  background: var(--bg-control-hover);
+  color: var(--text-primary);
+}
+
+/* --- Console Log (Quiet Developer Drawer Look) --- */
+.log-card {
+  background: #0b0b0d;
+  border: 1px solid var(--border-color);
+}
+
+.log-title {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: 0;
+}
+
+.log-body {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: rgba(235, 235, 245, 0.62);
+  background: transparent;
+  border-top: 1px solid var(--border-color);
+}
+
+/* --- Utility Descriptions --- */
+.filter-description-box {
+  background: rgba(10, 132, 255, 0.06);
+  border: 1px solid rgba(10, 132, 255, 0.16);
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+/* --- Keyboard Cap Styling --- */
+kbd {
+  background: #2c2c2e;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-primary);
+}
+
+/* --- Footer --- */
+.app-footer {
+  color: var(--text-dim);
+  font-size: 0.76rem;
+  border-top: 1px solid var(--border-color);
+  padding-top: 18px;
+}
+
+/* --- Connection Bar & Zero-Shift Sync Indicator (Fixes FW: 0.4 Shake) --- */
+.connection-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  min-height: 36px;
+  padding-right: 92px; /* Reserve space for syncing indicator — zero layout shift */
+}
+
+#fwVersion,
+.fw-text {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.syncing-indicator {
+  position: absolute !important;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-left: 0 !important;
+  font-size: 0.74rem !important;
+  font-weight: 500 !important;
+  color: var(--color-accent) !important;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  animation: none !important;
+}
+
+.syncing-indicator .spinner-icon {
+  font-size: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(10, 132, 255, 0.25);
+  border-top-color: var(--color-accent);
+  animation: spin 0.75s linear infinite;
+}
+
+/* --- Custom USB Options Sheet Form --- */
+.custom-usb-accordion {
+  margin-top: 12px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 10px;
+}
+
+.custom-usb-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.custom-usb-modal-form .input-field label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* --- Reduced Motion --- */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

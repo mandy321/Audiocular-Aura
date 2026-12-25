@@ -4,7 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <link rel="manifest" href="./manifest.json?v=4">
-  <meta name="theme-color" content="#8b5cf6">
+  <meta name="theme-color" content="#000000">
   
   <!-- SEO Tags -->
   <title>AuraPEQ - Audiocular Aura & Multi-DAC DSP Parametric Equalizer Controller</title>
@@ -38,15 +38,22 @@
     <!-- Top Branding Header -->
     <header class="app-header">
       <div class="logo-area">
-        <h1 class="main-title">🎧 AuraPEQ</h1>
-        <p class="subtitle">Audiocular Aura & Multi-DAC Hardware DSP Controller</p>
+        <h1 class="main-title">
+          <span class="app-logo-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12h2"/><path d="M6 8v8"/><path d="M10 5v14"/><path d="M14 9v6"/><path d="M18 7v10"/><path d="M22 12h-2"/>
+            </svg>
+          </span>
+          AuraPEQ
+        </h1>
+        <p class="subtitle">Audiocular Aura &amp; Multi-DAC Hardware DSP Controller</p>
       </div>
       <div class="chipset-badge-container" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <button id="btnInstallApp" class="btn btn-accent hidden" style="font-size: 0.75rem; padding: 6px 12px; height: 30px;" aria-label="Install App as PWA">INSTALL APP 📲</button>
+        <button id="btnInstallApp" class="btn btn-accent hidden" style="font-size: 0.75rem; padding: 6px 12px; height: 30px;" aria-label="Install App as PWA">Install App</button>
         <div class="chipset-badge">
-          <span>Audiocular Aura / Aura Pro • Moondrop • FiiO DSP</span>
+          <span>Audiocular Aura / Aura Pro · Moondrop · FiiO DSP</span>
         </div>
-        <button id="btnShowSupportedDacs" class="btn btn-secondary-text" style="font-size: 0.75rem; padding: 4px 8px; height: 30px;" aria-label="Show supported DACs database" data-i18n="supported_dacs_list">Supported DACs List 📋</button>
+        <button id="btnShowSupportedDacs" class="btn btn-secondary-text" style="font-size: 0.75rem; padding: 4px 8px; height: 30px;" aria-label="Show supported DACs database" data-i18n="supported_dacs_list">Supported DACs</button>
         <div class="lang-select-wrapper">
           <select id="selLanguage" class="lang-select" aria-label="Select Language">
             <option value="en">English</option>
@@ -150,35 +157,13 @@
           
           <!-- Report Unknown Device Button -->
           <div id="reportUnknownContainer" class="hidden" style="margin-top: 16px; border-top: 1px solid var(--border-color); padding-top: 12px; display: flex; justify-content: flex-end;">
-            <button id="btnReportUnknown" class="btn btn-secondary" style="font-size: 0.75rem; padding: 6px 12px; border-color: var(--color-danger); color: var(--color-danger);" aria-label="Report Unknown Device">📢 Report Unknown Device</button>
+            <button id="btnReportUnknown" class="btn btn-danger" style="font-size: 0.78rem; padding: 6px 12px;" aria-label="Report Unknown Device">Report Unknown Device</button>
           </div>
         </div>
 
-        <!-- Custom USB Settings Accordion Form -->
+        <!-- Custom USB Override Trigger (opens sheet dialog) -->
         <div class="custom-usb-accordion">
-          <button id="btnToggleCustomUsb" class="btn btn-secondary-text" aria-label="Toggle Custom USB Settings">Show Custom USB Options ▼</button>
-          <div id="customUsbConfig" class="accordion-content hidden">
-            <p class="accordion-description">If your DAC is not detected automatically, or if you are using another compatible DSP-enabled device (Savitech, Moondrop, Tanchjim, FiiO), enter its USB hex identifiers below to override connections:</p>
-            <div class="input-row" style="flex-wrap: wrap;">
-              <div class="input-field">
-                <label for="customVid">Vendor ID (Hex)</label>
-                <input type="text" id="customVid" placeholder="e.g. 262a" maxlength="6">
-              </div>
-              <div class="input-field">
-                <label for="customPid">Product ID (Hex)</label>
-                <input type="text" id="customPid" placeholder="e.g. 104b" maxlength="6">
-              </div>
-              <div class="input-field">
-                <label for="customProtocol">DSP Protocol</label>
-                <select id="customProtocol" class="premium-select">
-                  <option value="SAVITECH">SAVITECH</option>
-                  <option value="MOONDROP">MOONDROP</option>
-                  <option value="FIIO">FIIO</option>
-                  <option value="FIIO_JA11">FIIO (JA11)</option>
-                </select>
-              </div>
-            </div>
-          </div>
+          <button id="btnToggleCustomUsb" class="btn btn-secondary-text" aria-label="Open Custom USB Settings">Custom USB Options…</button>
         </div>
       </section>
 
@@ -191,19 +176,18 @@
           </div>
           <div class="graph-actions button-group" style="display: flex; gap: 8px;">
             <button id="btnUndo" class="btn btn-secondary btn-sm" disabled aria-label="Undo last action">
-              <span class="icon">↶</span> <span data-i18n="btn_undo">UNDO</span>
+              <span class="icon">↶</span> <span data-i18n="btn_undo">Undo</span>
             </button>
             <button id="btnRedo" class="btn btn-secondary btn-sm" disabled aria-label="Redo last action">
-              <span class="icon">↷</span> <span data-i18n="btn_redo">REDO</span>
+              <span class="icon">↷</span> <span data-i18n="btn_redo">Redo</span>
             </button>
-            <div class="compare-group" id="compareGroup">
-              <span class="icon" style="margin-left: 8px; margin-right: 4px; font-size: 0.9rem;">⚖️</span>
-              <button id="btnCompareOff" class="btn-segment active-off" data-i18n="compare_off">OFF</button>
-              <button id="btnCompareA" class="btn-segment" data-i18n="compare_a">SLOT A</button>
-              <button id="btnCompareB" class="btn-segment" data-i18n="compare_b">SLOT B</button>
+            <div class="compare-group" id="compareGroup" role="group" aria-label="A/B Comparison">
+              <button id="btnCompareOff" class="btn-segment active-off" data-i18n="compare_off" title="Exit comparison (restores Original EQ)">Off</button>
+              <button id="btnCompareA" class="btn-segment" data-i18n="compare_a" title="Audition your saved Original EQ">Original</button>
+              <button id="btnCompareB" class="btn-segment" data-i18n="compare_b" title="Audition your edited Compare EQ">Compare</button>
             </div>
             <button id="btnShortcuts" class="btn btn-secondary btn-sm" aria-label="Show Keyboard Shortcuts">
-              <span class="icon">⌨️</span> <span data-i18n="btn_shortcuts">SHORTCUTS</span>
+              <span data-i18n="btn_shortcuts">Shortcuts</span>
             </button>
           </div>
         </div>
@@ -301,7 +285,7 @@
 
           <!-- Pinned Favorites Section -->
           <div class="favorites-section">
-            <h3 class="favorites-sub-title">⭐ Starred Presets</h3>
+            <h3 class="favorites-sub-title">Starred Presets</h3>
             <div id="favoritePresetsList" class="favorites-list">
               <!-- Rendered dynamically -->
             </div>
@@ -315,9 +299,11 @@
             <p class="card-subtitle" data-i18n="hardware_controls_subtitle">Apply settings in real-time or flash them permanently.</p>
           </div>
           <div class="sync-actions">
-            <button id="btnSync" class="btn btn-accent action" disabled aria-label="Sync current EQ settings to DAC RAM" data-i18n="btn_sync_ram">SYNC TO RAM (APPLY)</button>
-            <button id="btnSendToDevice" class="btn btn-primary action" disabled aria-label="Send current EQ settings to device" data-i18n="btn_send_device">SEND TO DEVICE</button>
-            <button id="btnFlash" class="btn btn-highlight action" disabled aria-label="Write current EQ settings permanently to DAC Flash" data-i18n="btn_save_flash">SAVE TO FLASH (PERMANENT)</button>
+            <button id="btnSync" class="btn btn-accent action" disabled aria-label="Sync current EQ settings to DAC RAM" data-i18n="btn_sync_ram">Apply to RAM</button>
+            <span class="sync-hint">Temporary — resets when you unplug the DAC.</span>
+            <button id="btnSendToDevice" class="btn btn-primary action hidden" disabled aria-hidden="true" aria-label="Send current EQ settings to device" data-i18n="btn_send_device">Send to Device</button>
+            <button id="btnFlash" class="btn btn-highlight action" disabled aria-label="Write current EQ settings permanently to DAC Flash" data-i18n="btn_save_flash">Save to Flash</button>
+            <span class="sync-hint">Permanent — stored inside your DAC hardware memory.</span>
           </div>
         </section>
       </div>
@@ -325,7 +311,7 @@
       <!-- Device Utility Controls Card -->
       <section class="control-card utility-card-full">
         <div class="card-header">
-          <h2 class="card-title" data-i18n="device_utilities_title">⚙️ Device Utility Controls</h2>
+          <h2 class="card-title" data-i18n="device_utilities_title">Device Utility Controls</h2>
           <p class="card-subtitle" data-i18n="device_utilities_subtitle">Configure advanced hardware-level DAC parameters, amplifier states, and microphone gain.</p>
         </div>
         
@@ -457,22 +443,24 @@
 
         <!-- Utility Bottom Actions -->
         <div class="utility-footer">
-          <button id="btnFactoryReset" class="btn btn-secondary reset" disabled><span class="icon">🔄</span> <span data-i18n="btn_factory_reset">FULL FACTORY RESET</span></button>
-          <button id="btnRefreshDb" class="btn btn-secondary" aria-label="Refresh remote device database"><span class="icon">🔄</span> <span data-i18n="btn_refresh_db">REFRESH DATABASE</span></button>
-          <button id="btnGetFw" class="btn btn-accent action" disabled><span class="icon">⚡</span> <span data-i18n="btn_get_fw">GET FW VERSION</span></button>
+          <button id="btnFactoryReset" class="btn btn-secondary reset" disabled><span data-i18n="btn_factory_reset">Factory Reset</span></button>
+          <button id="btnRefreshDb" class="btn btn-secondary" aria-label="Refresh remote device database"><span data-i18n="btn_refresh_db">Refresh Database</span></button>
+          <button id="btnGetFw" class="btn btn-accent action" disabled><span data-i18n="btn_get_fw">Get FW Version</span></button>
         </div>
       </section>
 
       <!-- Collapsible Console/Terminal Log Panel -->
       <section class="control-card log-card">
-        <div class="log-header">
-          <h3 class="log-title" data-i18n="console_title">System Messages Console</h3>
-          <div class="log-header-buttons" style="display: flex; gap: 8px;">
-            <button id="btnCopyLog" class="btn btn-clear-log" aria-label="Copy Log Console to Clipboard" data-i18n="btn_copy_log">Copy</button>
-            <button class="btn btn-clear-log" onclick="document.getElementById('logConsole').innerHTML = '<div>' + (window.t ? window.t('log_console_cleared') : 'Console cleared.') + '</div>'" aria-label="Clear Log Console" data-i18n="btn_clear_log">Clear</button>
-          </div>
-        </div>
-        <div id="logConsole" class="log-body">Ready to connect...</div>
+        <details class="log-disclosure">
+          <summary class="log-header log-summary">
+            <h3 class="log-title" data-i18n="console_title">Developer Console (WebHID Logs)</h3>
+            <div class="log-header-buttons" style="display: flex; gap: 8px;" onclick="event.stopPropagation()">
+              <button id="btnCopyLog" class="btn btn-clear-log" aria-label="Copy Log Console to Clipboard" data-i18n="btn_copy_log">Copy</button>
+              <button class="btn btn-clear-log" onclick="document.getElementById('logConsole').innerHTML = '<div>' + (window.t ? window.t('log_console_cleared') : 'Console cleared.') + '</div>'" aria-label="Clear Log Console" data-i18n="btn_clear_log">Clear</button>
+            </div>
+          </summary>
+          <div id="logConsole" class="log-body">Ready to connect...</div>
+        </details>
       </section>
 
     </main>
@@ -484,12 +472,47 @@
 
   </div>
 
+  <!-- Custom USB Options Sheet Dialog -->
+  <div id="modalCustomUsb" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="customUsbModalTitle">
+    <div class="modal-content" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3 id="customUsbModalTitle" class="modal-title">Custom USB Options</h3>
+        <button id="btnCloseCustomUsbModal" class="btn-close-modal" aria-label="Close custom USB options">✕</button>
+      </div>
+      <p class="modal-desc">If your DAC isn't detected automatically, enter its USB hex identifiers below to override detection.</p>
+      <div class="custom-usb-modal-form">
+        <div class="input-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="input-field">
+            <label for="customVid">Vendor ID (Hex)</label>
+            <input type="text" id="customVid" class="premium-input font-mono" placeholder="e.g. 262a" maxlength="6">
+          </div>
+          <div class="input-field">
+            <label for="customPid">Product ID (Hex)</label>
+            <input type="text" id="customPid" class="premium-input font-mono" placeholder="e.g. 104b" maxlength="6">
+          </div>
+        </div>
+        <div class="input-field">
+          <label for="customProtocol">DSP Protocol</label>
+          <select id="customProtocol" class="premium-select">
+            <option value="SAVITECH">SAVITECH</option>
+            <option value="MOONDROP">MOONDROP</option>
+            <option value="FIIO">FIIO</option>
+            <option value="FIIO_JA11">FIIO (JA11)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: flex-end; margin-top: 20px;">
+        <button id="btnDoneCustomUsbModal" class="btn btn-primary">Done</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Supported DACs Modal Dialog -->
   <div id="modalSupportedDacs" class="modal-overlay hidden">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 class="modal-title">📋 Supported Hardware DSP DACs</h3>
-        <button id="btnCloseModal" class="btn-close-modal" aria-label="Close supported DACs list">✖</button>
+        <h3 class="modal-title">Supported Hardware DSP DACs</h3>
+        <button id="btnCloseModal" class="btn-close-modal" aria-label="Close supported DACs list">✕</button>
       </div>
       <p class="modal-desc">The following hardware DSP audio controllers have been identified as compatible with WebHID PEQ configuration:</p>
       <div id="supportedDacsList" class="supported-dacs-list-modal">
@@ -502,8 +525,8 @@
   <div id="modalReportDevice" class="modal-overlay hidden">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 class="modal-title">📢 Report Unknown Device</h3>
-        <button id="btnCloseReportModal" class="btn-close-modal" aria-label="Close report dialog">✖</button>
+        <h3 class="modal-title">Report Unknown Device</h3>
+        <button id="btnCloseReportModal" class="btn-close-modal" aria-label="Close report dialog">✕</button>
       </div>
       <p class="modal-desc">Thank you for helping us add support for more devices! Confirm the details below to generate a report:</p>
       
@@ -543,8 +566,8 @@
   <div id="modalShortcuts" class="modal-overlay hidden">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 class="modal-title" data-i18n="modal_shortcuts_title">⌨️ Keyboard Shortcuts</h3>
-        <button id="btnCloseShortcutsModal" class="btn-close-modal" aria-label="Close shortcuts list">✖</button>
+        <h3 class="modal-title" data-i18n="modal_shortcuts_title">Keyboard Shortcuts</h3>
+        <button id="btnCloseShortcutsModal" class="btn-close-modal" aria-label="Close shortcuts list">✕</button>
       </div>
       <p class="modal-desc" data-i18n="modal_shortcuts_desc">Use the following keyboard shortcuts to control AuraPEQ without a mouse:</p>
       
@@ -609,8 +632,8 @@
   <div id="modalSafetyWarning" class="modal-overlay hidden">
     <div class="modal-content safety-warning-content">
       <div class="modal-header">
-        <h3 class="modal-title warning-title">⚠️ Ear Protection Warning</h3>
-        <button id="btnCloseSafetyModal" class="btn-close-modal" aria-label="Close safety warning">✖</button>
+        <h3 class="modal-title warning-title">Ear Protection Warning</h3>
+        <button id="btnCloseSafetyModal" class="btn-close-modal" aria-label="Close safety warning">✕</button>
       </div>
       <p class="modal-desc safety-desc">
         Your current EQ configuration exceeds safe listening thresholds. Syncing this profile to your DAC may cause permanent hearing damage or sudden loud pops.

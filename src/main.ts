@@ -1,4 +1,5 @@
 import "./style.css";
+import "./apple-theme.css";
 import {
 	flashToFlash,
 	syncToDevice,
@@ -89,20 +90,26 @@ const btnDisconnect = document.getElementById("btnDisconnect");
 btnDisconnect?.addEventListener("click", async () => disconnectDevice());
 
 /**
- * CUSTOM USB SETTINGS ACCORDION
+ * CUSTOM USB SETTINGS SHEET DIALOG
  */
 const btnToggleCustomUsb = document.getElementById("btnToggleCustomUsb");
-const customUsbConfig = document.getElementById("customUsbConfig");
+const modalCustomUsb = document.getElementById("modalCustomUsb");
+const btnCloseCustomUsbModal = document.getElementById("btnCloseCustomUsbModal");
+const btnDoneCustomUsbModal = document.getElementById("btnDoneCustomUsbModal");
+
+const closeCustomUsbModal = () => modalCustomUsb?.classList.add("hidden");
 
 btnToggleCustomUsb?.addEventListener("click", () => {
-	if (customUsbConfig) {
-		if (customUsbConfig.classList.contains("hidden")) {
-			customUsbConfig.classList.remove("hidden");
-			btnToggleCustomUsb.innerText = "Hide Custom USB Options ▲";
-		} else {
-			customUsbConfig.classList.add("hidden");
-			btnToggleCustomUsb.innerText = "Show Custom USB Options ▼";
-		}
+	modalCustomUsb?.classList.remove("hidden");
+});
+btnCloseCustomUsbModal?.addEventListener("click", closeCustomUsbModal);
+btnDoneCustomUsbModal?.addEventListener("click", closeCustomUsbModal);
+modalCustomUsb?.addEventListener("click", (e) => {
+	if (e.target === modalCustomUsb) closeCustomUsbModal();
+});
+document.addEventListener("keydown", (e) => {
+	if (e.key === "Escape" && modalCustomUsb && !modalCustomUsb.classList.contains("hidden")) {
+		closeCustomUsbModal();
 	}
 });
 
@@ -114,7 +121,7 @@ btnReset?.addEventListener("click", async () => resetToDefaults());
 
 const btnResetFlat = document.getElementById("btnResetFlat");
 btnResetFlat?.addEventListener("click", async () => {
-	if (confirm("Reset all 10 bands to flat neutral values (0 dB, 1000 Hz, Q = 1.0)?")) {
+	if (confirm("Reset all 10 bands to flat neutral values (0 dB, Q = 1.0)?")) {
 		await resetToFlat();
 	}
 });
