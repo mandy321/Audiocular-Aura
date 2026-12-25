@@ -223,8 +223,8 @@ export async function importProfile(e: Event) {
 			setEqState(importedBands);
 			setGlobalGainState(profile.globalGain);
 
-			// Update UI and send preamp packet
-			updateGlobalGain(profile.globalGain);
+			// Update UI only; syncToDevice() below writes preamp and all bands once
+			await updateGlobalGain(profile.globalGain, true);
 			renderUI(importedBands);
 
 			const name = `Imported: ${file.name.replace(/\.[^/.]+$/, "")}`;
@@ -297,7 +297,7 @@ export async function loadProfileFromText(content: string, presetName?: string) 
 			await (window as any).recalculateAutoPreamp?.();
 		} else {
 			setGlobalGainState(profile.globalGain);
-			await updateGlobalGain(profile.globalGain);
+			await updateGlobalGain(profile.globalGain, true);
 		}
 		renderUI(importedBands);
 

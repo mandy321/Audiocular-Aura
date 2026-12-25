@@ -1335,7 +1335,7 @@ export async function loadCustomProfile(name: string) {
 		await recalculateAutoPreamp();
 	} else {
 		globalGainState = profile.globalGain;
-		await updateGlobalGain(profile.globalGain);
+		await updateGlobalGain(profile.globalGain, true);
 	}
 	renderUI(eqState);
 
