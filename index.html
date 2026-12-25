@@ -14,7 +14,7 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 
   <!-- PostHog Analytics -->
   <script>
@@ -243,8 +243,8 @@
               <p class="card-subtitle" data-i18n="preset_utilities_subtitle">Import or export preset profiles.</p>
             </div>
             <div class="button-group flex-wrap">
-              <button id="btnReset" class="btn btn-secondary reset" disabled aria-label="Reset EQ to flat settings" data-i18n="btn_reset_defaults">RESET DEFAULTS</button>
-              <button id="btnResetFlat" class="btn btn-secondary reset" disabled aria-label="Reset all EQ bands to flat neutral values" data-i18n="btn_reset_flat">RESET TO FLAT</button>
+              <button id="btnReset" class="btn btn-secondary reset" disabled aria-label="Reset EQ to flat settings" data-i18n="btn_reset_defaults">Reset EQ</button>
+              <button id="btnResetFlat" class="btn btn-secondary reset hidden" disabled aria-hidden="true" aria-label="Reset all EQ bands to flat neutral values" data-i18n="btn_reset_flat">Reset to Flat</button>
               <button id="btnImport" class="btn btn-secondary" aria-label="Import EQ Preset file" data-i18n="btn_import_preset">IMPORT PRESET</button>
               <button id="btnExport" class="btn btn-secondary" disabled aria-label="Export EQ Preset as JSON file" data-i18n="btn_export_json">EXPORT JSON</button>
               <button id="btnExportTxt" class="btn btn-secondary" disabled aria-label="Export EQ Preset as AutoEq parametric text file" data-i18n="btn_export_text">EXPORT TEXT</button>
@@ -453,9 +453,12 @@
 
       <!-- Collapsible Console/Terminal Log Panel -->
       <section class="control-card log-card">
-        <details class="log-disclosure">
+        <details class="log-disclosure" open>
           <summary class="log-header log-summary">
-            <h3 class="log-title" data-i18n="console_title">Developer Console (WebHID Logs)</h3>
+            <div class="log-summary-left">
+              <h3 class="log-title" data-i18n="console_title">Developer Console</h3>
+              <span class="log-toggle-hint" aria-hidden="true"></span>
+            </div>
             <div class="log-header-buttons" style="display: flex; gap: 8px;" onclick="event.stopPropagation()">
               <button id="btnCopyLog" class="btn btn-clear-log" aria-label="Copy Log Console to Clipboard" data-i18n="btn_copy_log">Copy</button>
               <button class="btn btn-clear-log" onclick="document.getElementById('logConsole').innerHTML = '<div>' + (window.t ? window.t('log_console_cleared') : 'Console cleared.') + '</div>'" aria-label="Clear Log Console" data-i18n="btn_clear_log">Clear</button>
