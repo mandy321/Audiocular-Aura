@@ -138,27 +138,33 @@ npm run build
 
 ---
 
-## 📖 How to Use
+## 📖 How to Use (Simple Step-by-Step Guide)
 
-Follow these simple steps to configure your USB DAC hardware equalizer:
+You don't need to install any drivers or know audio engineering to tune your DAC. Just follow these 4 quick steps:
 
-### 1. Prerequisite Browser Check
-*   Ensure you are using a desktop **Chromium-based browser** (Google Chrome, Microsoft Edge, Opera, or Brave).
-*   *Note: Apple Safari, Mozilla Firefox, and mobile browsers do not support WebHID communications.*
+### 1. Open in a Supported Browser
+*   Open the **[AuraPEQ Web App](https://mandy321.github.io/Audiocular-Aura/)** on a **computer** using **Google Chrome, Microsoft Edge, Brave, or Opera**.
+*   *Safari, Firefox, and phone browsers don't support USB device control yet.*
 
-### 2. Connect Your Hardware
-1. Connect your compatible USB DAC to your computer.
-2. Open the **[AuraPEQ Web App](https://mandy321.github.io/Audiocular-Aura/)**.
-3. Click the **CONNECT DAC** button at the top and select your device in the browser pop-up.
+### 2. Plug In & Connect Your DAC
+1. Plug your USB DAC into your computer.
+2. Click **Connect DAC** at the top of the app.
+3. Pick your DAC from the browser pop-up list and click **Connect**.
 
-### 3. Configure Your EQ Settings
-*   🎵 **AutoEq Database**: Search from thousands of pre-calculated headphone and IEM profiles and apply them instantly.
-*   🎛️ **Interactive Visualizer**: Drag the frequency control points on the response curve graph to adjust **Gain**, **Frequency**, and **Q-factor** in real-time.
-*   ⌨️ **Manual Adjustment**: Refine parameters using the sliders or numerical inputs for each of the 10 DSP bands.
+### 3. Pick a Sound or Tweak It Yourself
+*   **Easiest way (Presets):** Open the **AutoEq Database**, search for your headphones or IEMs, and click to load a ready-made tuning.
+*   **Manual way (Graph or Sliders):** Drag the dots on the graph—or type numbers below it—to shape the sound:
+    *   **Frequency (Hz):** *Where* in the sound you're adjusting (low = bass, middle = vocals, high = treble).
+    *   **Gain (dB):** *How much* louder (up) or quieter (down) that part of the sound is.
+    *   **Q:** *How wide or narrow* the change is (low Q = smooth & broad, high Q = sharp & focused).
+*   **Handy tools:** Click **Reset EQ** in the graph toolbar to start flat again, use **Undo/Redo** if you don't like a change, or grab a **Share Link** to send your tuning to a friend.
 
-### 4. Sync & Store
-*   ⚡ **SYNC TO RAM (APPLY)**: Instantly pushes parameters to the DAC's active memory to test adjustments. *Settings will reset if the DAC is disconnected.*
-*   💾 **SAVE TO FLASH (PERMANENT)**: Writes your preset permanently to the DAC's onboard storage. **Your EQ settings will now persist automatically on any player** (iPhone, Android, Nintendo Switch, PlayStation, iPad, etc.) without running any software.
+### 4. Apply or Save Permanently
+*   ⚡ **Apply (Sync to RAM):** Lets you hear your changes **right away** while testing. These reset back when you unplug the DAC.
+*   💾 **Save to Flash (Permanent):** Stores your tuning **inside the DAC itself**. Once saved, you can unplug it and plug it into your **iPhone, Android, PS5, Switch, or any other device** and your custom sound stays active with no app needed!
+
+> [!TIP]
+> **Using Moondrop FreeDSP?** Saving to Flash sends your settings directly to the DAC, though the browser can't read them back to confirm. If you're on Windows and want full readback and save confirmation, check out [AuraPEQ-FreeDSP-Edition](https://github.com/henryshuen/AuraPEQ-FreeDSP-Edition).
 
 ---
 
