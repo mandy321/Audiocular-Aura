@@ -31,6 +31,8 @@ When you save your custom EQ settings, they are written permanently to the DAC's
 *   ⚡ **Instant Real-Time Sync**: Smooth visualizer edits (Gain, Freq, Q) are throttled and pushed instantly to the device, with a real-time rotating sync indicator showing connection status.
 *   🔄 **EQ A/B Comparison**: Swap between slot configurations to easily compare presets.
 *   ↩️ **Undo/Redo History**: Debounced state-based history traversal (up to 50 snapshots depth) with hardware sync.
+*   🎨 **Apple Pro Dark UI**: Clean dark interface with selected-band response curve highlighting, full-height interactive EQ graph, and a one-click `Reset EQ` toolbar button.
+*   🔗 **Shareable EQ Links**: Encode and share your full EQ profile directly via URL.
 *   🌐 **Translation System (i18n)**: Fully localized UI in English, Spanish, German, and Simplified Chinese.
 *   ⌨️ **Power-User Shortcuts**: Dedicated keyboard mappings for Windows/Mac (Ctrl/Cmd) to control the visualizer, reset bands, and sync settings.
 *   📂 **Preset Import & Database**: Load AutoEq parametric text profiles or search thousands of IEM/headphone models from the online database.
@@ -39,6 +41,9 @@ When you save your custom EQ settings, they are written permanently to the DAC's
 <summary><b>🔍 View Full Features Checklist</b></summary>
 
 *   **PWA Support**: Installable offline-first web app using a stale-while-revalidate service worker cache.
+*   **Modular Protocol Codecs**: Pure, testable protocol modules under `src/protocols/` (`biquad.ts`, `conexant.ts`, `detect.ts`, `savitech.ts`).
+*   **Savitech Write Serialization**: Exclusive write queue prevents concurrent duplicate band writes from corrupting Flash memory.
+*   **Automated CI & Tests**: Vitest unit tests (`npm test`) and GitHub Actions CI + Pages deployment.
 *   **Dual-Display Preamp**: Preserves decimal user values in UI while handling integer-rounding constraints for Savitech hardware.
 *   **Persistent USB Overrides**: Enter manual hex VIDs and PIDs for custom DAC revisions.
 *   **Frictionless Bug Reporting**: Pre-filled GitHub issue page generator with console logs.
@@ -67,7 +72,7 @@ AuraPEQ features a multi-protocol hardware communication layer that automaticall
 >
 > **Dawn Pro 2 (VID `0x35D8`, PID `0x011D`):** All HID read/write operations (EQ bands, preamp gain, flash save) use Report ID `0x4B` — the same as Comtrue CT7601-based devices. The payload size must be restricted to exactly 63 bytes.
 >
-> **FreeDSP (VID `0x35D8`, PID `0x1496`):** Powered by a Conexant (Freeman) DSP core. The application automatically renders a custom 9-band PEQ layout and communicates via Conexant's modular `Caf` package format. Coefficient updates are scaled using Q22 fixed-point math (`2^22`) and pushed to the DSP RAM (command `190`) for instant real-time tuning, or saved permanently to Flash (command `220` + commit sequence).
+> **FreeDSP (VID `0x35D8`, PID `0x1496`):** Powered by a Conexant (Freeman) DSP core. The application renders a custom 9-band PEQ layout and uses the validated 61-byte CAF packet format (`0x00`, packed command at bytes `1–4`, module ID `0xB32D2300` at bytes `5–8`, LE `uint32` words at bytes `9–60`). Permanent Flash saves follow the official 56-packet sequence (`cmd 90` `[90, 0, ...]` → 9 metadata packets with integer `Math.trunc(gain)` → 45 Q22 coefficient packets across all 5 sample rates → commit `cmd 220` `[255, ...]`). Because WebHID does not expose USB Input `GET_REPORT`, browser-only support is **write-only best-effort** (no ACK verification or EQ readback). For full ACK-verified Flash saving and EQ readback on Windows, see [@henryshuen's AuraPEQ-FreeDSP-Edition](https://github.com/henryshuen/AuraPEQ-FreeDSP-Edition).
 
 ### 🐧 Linux WebHID Setup (Permissions)
 
@@ -85,9 +90,6 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
 Please do not use for JM98 MAX 2 , JM98 MAX (Cirrus Logic chips as it can cause irreversible problems in these devices)
----
-
-
 
 ---
 
@@ -127,7 +129,10 @@ npm install
 # 3. Start the dev server
 npm run dev
 
-# 4. Build for production
+# 4. Run unit tests
+npm test
+
+# 5. Build for production
 npm run build
 ```
 
