@@ -426,9 +426,27 @@ input[type="range"]:focus-visible {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
-/* --- Visualizer Canvas Frame --- */
+/* Instant subtle caption when A/B audition is active (zero clutter when Off) */
+.visualizer-card .card-header:has(#btnCompareA.active)::after,
+.visualizer-card .card-header:has(#btnCompareB.active)::after {
+  content: "A/B audition active (in-app) · Turning Off restores Original.";
+  width: 100%;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  margin-top: -2px;
+  letter-spacing: -0.005em;
+}
+
+/* --- Visualizer Canvas Frame (Fill Card Height Cleanly) --- */
+.visualizer-card {
+  display: flex;
+  flex-direction: column;
+}
+
 .canvas-wrapper-full,
 .canvas-card {
+  flex: 1;
+  min-height: 320px;
   background: #0a0a0c;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-inner);
@@ -785,10 +803,44 @@ input[type="range"]:focus-visible {
   justify-content: space-between;
   align-items: center;
   user-select: none;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border-radius: 8px;
+  transition: background var(--transition-speed) var(--ease-apple);
+}
+
+.log-summary:hover {
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .log-summary::-webkit-details-marker {
   display: none;
+}
+
+.log-summary-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.log-toggle-hint::after {
+  content: "Show logs ▾";
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  border: 1px solid rgba(10, 132, 255, 0.24);
+  padding: 2px 9px;
+  border-radius: 9999px;
+}
+
+.log-disclosure[open] .log-toggle-hint::after {
+  content: "Hide logs ▴";
+  color: var(--text-secondary);
+  background: var(--bg-control);
+  border-color: var(--border-color);
 }
 
 .log-summary .log-title::before {

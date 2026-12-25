@@ -250,7 +250,7 @@ function drawCurve(c: CanvasRenderingContext2D, width: number, height: number) {
 	// 1. Draw tilt-only dashed reference curve
 	if (bassTilt !== 0 || trebleTilt !== 0) {
 		c.beginPath();
-		c.strokeStyle = "rgba(139, 92, 246, 0.4)"; // Subtle semi-transparent violet
+		c.strokeStyle = "rgba(90, 200, 250, 0.48)"; // Subtle Apple ice-blue tilt reference
 		c.lineWidth = 1.5;
 		c.setLineDash([4, 4]);
 		
@@ -267,8 +267,8 @@ function drawCurve(c: CanvasRenderingContext2D, width: number, height: number) {
 		c.setLineDash([]); // Reset dashed state
 		
 		// Draw text legend/tag on the canvas
-		c.fillStyle = "rgba(255, 255, 255, 0.5)";
-		c.font = "11px 'Outfit', sans-serif";
+		c.fillStyle = "rgba(235, 235, 245, 0.58)";
+		c.font = "11px -apple-system, BlinkMacSystemFont, 'SF Mono', ui-monospace, monospace";
 		c.textAlign = "left";
 		c.fillText(
 			`Tilt: Bass ${bassTilt >= 0 ? "+" : ""}${bassTilt.toFixed(1)} dB / Treble ${trebleTilt >= 0 ? "+" : ""}${trebleTilt.toFixed(1)} dB`,
@@ -302,6 +302,37 @@ function drawCurve(c: CanvasRenderingContext2D, width: number, height: number) {
 
 	// 3. Draw combined curve (with active EQ + virtual tilt filters)
 	const zeroY = gainToY(0, height);
+
+	// 2.5. Highlight the focused/hovered band's individual bell curve (Logic Pro / FabFilter Pro-Q style)
+	const activeBandIdx = draggingIndex !== null ? draggingIndex : (hoveredIndex !== null ? hoveredIndex : selectedIndex);
+	if (activeBandIdx !== null && localBands[activeBandIdx] && localBands[activeBandIdx].enabled && activeCoeffs[activeBandIdx]) {
+		const singleCoeff = [activeCoeffs[activeBandIdx]];
+		const bandPts: Array<[number, number]> = [];
+		for (let i = 0; i <= endX - startX; i++) {
+			const x = startX + i;
+			const freq = xToFreq(x, width);
+			bandPts.push([x, gainToY(getMagnitude(freq, singleCoeff), height)]);
+		}
+		if (bandPts.length > 0) {
+			c.beginPath();
+			c.moveTo(bandPts[0][0], zeroY);
+			for (const [x, y] of bandPts) c.lineTo(x, y);
+			c.lineTo(bandPts[bandPts.length - 1][0], zeroY);
+			c.closePath();
+			c.fillStyle = "rgba(90, 200, 250, 0.14)";
+			c.fill();
+
+			c.beginPath();
+			for (let i = 0; i < bandPts.length; i++) {
+				const [x, y] = bandPts[i];
+				if (i === 0) c.moveTo(x, y);
+				else c.lineTo(x, y);
+			}
+			c.strokeStyle = "rgba(90, 200, 250, 0.55)";
+			c.lineWidth = 1.25;
+			c.stroke();
+		}
+	}
 	const points: Array<[number, number]> = [];
 	for (let i = 0; i <= endX - startX; i++) {
 		const x = startX + i;
@@ -452,7 +483,7 @@ function drawTooltip(c: CanvasRenderingContext2D, width: number, height: number)
 	const bx = freqToX(band.freq, width);
 	const by = gainToY(band.gain, height);
 
-	const tooltipW = 180;
+	const tooltipW = 224;
 	const tooltipH = 50;
 	const radius = 8;
 
@@ -500,8 +531,8 @@ function drawTooltip(c: CanvasRenderingContext2D, width: number, height: number)
 	c.fillText(`Band ${band.index + 1} (${typeStr})`, tx + 10, ty + 18);
 
 	// Subtitle values
-	c.fillStyle = "rgba(255, 255, 255, 0.7)";
-	c.font = "10px 'Outfit', sans-serif";
+	c.fillStyle = "rgba(235, 235, 245, 0.72)";
+	c.font = "10px -apple-system, BlinkMacSystemFont, 'SF Mono', ui-monospace, monospace";
 	c.fillText(
 		`Freq: ${band.freq} Hz  |  Gain: ${band.gain} dB  |  Q: ${band.q}`,
 		tx + 10,
