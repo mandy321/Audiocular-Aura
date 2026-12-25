@@ -879,21 +879,57 @@ export async function flashToFlash() {
 			packet[1] = CMD_MOON.SAVE_FLASH;
 			await sendMoondropReport(device, packet);
 		} else if (protocol === "CONEXANT") {
-			// Write all bands in Flash Mode (flash = true)
+			// Validated official FreeDSP Flash sequence:
+			// 1. Select custom EQ slot 0 (cmd 90: [90, 0, ...])
+			await switchEQModeConexant(device, 0);
+			await delay(15);
+
 			const eqState = getEqState();
 			if (eqState) {
-				for (const band of eqState) {
+				const bandsWithGain = eqState.map((band) => {
 					const val = (band.enabled ? band.gain : 0) + getTiltGainAtFreq(band.freq);
-					const effectiveGain = Math.max(-12, Math.min(12, val));
-					await writeBandConexant(device, band, effectiveGain, true);
-					await delay(30);
+					const effectiveGain = Math.max(-16, Math.min(6, val));
+					return { band, effectiveGain };
+				});
+
+				// 2. Write metadata for all bands (cmd 220: [0, bandIdx, freq, q*256, type, trunc(gain)])
+				const typeMap = { PK: 0, LSQ: 1, HSQ: 2 };
+				for (const { band, effectiveGain } of bandsWithGain) {
+					const filterType = typeMap[band.type as keyof typeof typeMap] ?? 0;
+					const metadata = new Array(13).fill(0);
+					metadata[0] = 0;
+					metadata[1] = band.index + 1;
+					metadata[2] = Math.trunc(band.freq);
+					metadata[3] = Math.trunc(band.q * 256);
+					metadata[4] = filterType;
+					metadata[5] = Math.trunc(effectiveGain); // Official FreeDSP firmware expects integer dB truncation
+					await sendConexantReport(device, buildConexantPacket(220, metadata));
+					await delay(15);
+				}
+
+				// 3. Write coefficients for all bands across all 5 sample rates (cmd 220)
+				for (const { band, effectiveGain } of bandsWithGain) {
+					for (const [rateIdx, rateVal] of CONEXANT_SAMPLE_RATES) {
+						const q22Coeffs = encodeBiquadConexantForRate(band.type, band.freq, effectiveGain, band.q, rateVal);
+						const data = new Array(13).fill(0);
+						data[0] = rateIdx;
+						data[1] = band.index + 1;
+						data[2] = 3; // exponent slot (Q22 = 2^(25-3))
+						data[3] = q22Coeffs[0];
+						data[4] = q22Coeffs[1];
+						data[5] = q22Coeffs[2];
+						data[6] = q22Coeffs[3];
+						data[7] = q22Coeffs[4];
+						await sendConexantReport(device, buildConexantPacket(220, data));
+						await delay(15);
+					}
 				}
 			}
-			// Send the final Flash commit packet: command 220 [-1, 0, 0, 0, 0, ...]
+
+			// 4. Send final Flash commit packet: cmd 220 [255, 0, ...]
 			const commitData = new Array(13).fill(0);
-			commitData[0] = -1; // -1 represents commit / save custom EQ option
-			const commitPacket = buildConexantPacket(220, commitData);
-			await sendConexantReport(device, commitPacket);
+			commitData[0] = 255;
+			await sendConexantReport(device, buildConexantPacket(220, commitData));
 			await delay(100);
 		} else {
 			// Savitech Flash Save
@@ -1128,14 +1164,14 @@ async function writeBandConexant(device: HIDDevice, band: Band, gain: number, fl
 		const filterType = typeMap[band.type as keyof typeof typeMap] ?? 0;
 
 		if (flash) {
-			// 1. Write Metadata: [0, bandIdx, freq, Q*256, type, gain*256]
+			// 1. Write Metadata: [0, bandIdx, freq, Q*256, type, trunc(gain)]
 			const metadata = new Array(13).fill(0);
 			metadata[0] = 0;
 			metadata[1] = bandIdx;
-			metadata[2] = band.freq;
-			metadata[3] = Math.round(band.q * 256);
+			metadata[2] = Math.trunc(band.freq);
+			metadata[3] = Math.trunc(band.q * 256);
 			metadata[4] = filterType;
-			metadata[5] = Math.round(gain * 256);
+			metadata[5] = Math.trunc(gain);
 
 			const metaPacket = buildConexantPacket(220, metadata);
 			await sendConexantReport(device, metaPacket);

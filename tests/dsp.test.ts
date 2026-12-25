@@ -50,24 +50,24 @@ describe("Savitech PEQ packet codec", () => {
 });
 
 describe("Conexant / FreeDSP packet builder", () => {
-	it("omits duplicate Report ID byte and aligns moduleId at bytes 6..9", () => {
+	it("uses the validated 61-byte CAF layout (0x00, packed cmd@1..4, moduleId@5..8, words@9..60)", () => {
 		const data = [4, 1, 3, 0x11223344, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 		const packet = buildConexantPacket(190, data);
 
 		expect(packet).toHaveLength(CONEXANT_PACKET_SIZE);
-		// txId = 1 at bytes 0..1 (no duplicate Report ID byte)
-		expect(packet[0]).toBe(1);
-		expect(packet[1]).toBe(0);
+		// Byte 0 is 0x00 (Report ID 1 is prepended separately by WebHID)
+		expect(packet[0]).toBe(0x00);
 
 		const view = new DataView(packet.buffer);
-		// p1 word at bytes 2..5
-		const p1 = view.getUint32(2, true);
-		expect(p1 & 0xff).toBe(data.length);
-		expect((p1 >>> 16) & 0xfff).toBe(190);
-		// moduleId at bytes 6..9
-		expect(view.getUint32(6, true)).toBe(CONEXANT_MODULE_CTRL);
-		// first data word at bytes 10..13
-		expect(view.getUint32(10, true)).toBe(4);
+		// p1 word at bytes 1..4: count | (command << 16)
+		const p1 = view.getUint32(1, true);
+		expect(p1 & 0xffff).toBe(data.length);
+		expect((p1 >>> 16) & 0x7fff).toBe(190);
+		// moduleId at bytes 5..8
+		expect(view.getUint32(5, true)).toBe(CONEXANT_MODULE_CTRL);
+		// first data word at bytes 9..12
+		expect(view.getUint32(9, true)).toBe(4);
+		expect(view.getUint32(21, true)).toBe(0x11223344);
 	});
 });
 
